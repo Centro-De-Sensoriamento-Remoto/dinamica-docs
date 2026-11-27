@@ -85,4 +85,10 @@ None of these changes affect results.
 - **Window size** - the functor editor window opens large enough to show its content without scroll bars whenever it fits on the screen.
 - **Enlarging the window** - editors that benefit from more space, such as the editors of expressions, code, tables and lookup tables, now grow when the functor editor window is enlarged, sharing the additional height. Before, this only happened when the window had a single port.
 - **Resizing** - port descriptions and messages are no longer displayed with wrong line breaks or cut off after resizing or scrolling the window, and the editors no longer flicker while the window is resized.
+
+---
+
+## 6. Console
+
+- **Viewers ignored** - DinamicaConsole ignores the viewers of the model being run. Output ports marked for inspection in the interface no longer keep their data in memory during the execution, and they no longer prevent the copy optimization from reusing that data. The model written with the `--output` option does not include the viewers.
 {% endraw %}
