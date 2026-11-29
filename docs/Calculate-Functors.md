@@ -830,6 +830,57 @@ Here `i1` is a new observation and `i2` the accumulated value. A null `i1` retur
 
 To keep a calculation restricted to the non-null cells of a sparse map, write the expression so that a null in that map reaches every result: leave its operands unguarded, avoid `?` and `isNull` around them, and make every `else` branch, and every struct field, depend on that map too.
 
+## Updating an input map in place[^900]
+{: #updating-an-input-map-in-place}
+
+> **Availability:** [Calculate Map](functors/Calculate-Map.html) and [Calculate Categorical Map](functors/Calculate-Categorical-Map.html) only.
+
+Calculate Map and Calculate Categorical Map can write the result over a map received by one of their Number Map functors, instead of allocating a new map. This saves the memory and the time of allocating the result. Each cell of the input map is read before the result is written in it, so the result is the same as with an allocated map.
+
+The input map is used this way only when no other functor needs it after the calculator. Every other functor that receives the map must be certain to run before the calculator, because the calculator depends on it, directly or through other functors. When another functor receives the map and may run later, the calculator allocates the result. In addition:
+
+- the map is kept in memory or is a temporary map, created by Dinamica EGO on disk. Sparse maps and maps read on demand from a file, as with the storage mode Prefer Disk, are not used this way;
+- the map has a single layer and the cell type and null value of the result;
+- the map needs no virtualization to match the format of the result;
+- the expression does not read the map at cells other than the one being calculated, such as through neighbourhood functions or `iX[LINE, COL]`;
+- the result is dense and calculated over all cells, on the processors. A sparse result, the calculation over the non-null cells of a sparse map (see [Null-strict maps](#null-strict-maps)) and the calculation on accelerator devices allocate the result;
+- inside a loop, a map that comes from outside the loop is used only when it enters the loop through the initial port of a Mux. Otherwise, it would be changed in every step.
+
+If several maps meet these conditions, the one with the lowest number is used. The result has the default layer names and no categorization, as an allocated result. A viewer attached to the port that produces the map receives a copy of it, so it still shows the map before the calculation. The decision for each Number Map, and the reason when the map is not used, is listed in the debug log, under the `FUNCTOR_COPY_ANALYSIS` subsystem.
+
+The typical case is a map updated at every step of a loop. In the example below, `accumulated` is calculated over the map received from the Mux, so no map is allocated at each step. From the second step on, the Mux delivers the result of the previous step, which has the format of the result. In the first step, the initial map is used only if it also has that format.
+
+```
+@charset = UTF-8
+Script {{
+    // Initial map of the accumulation.
+    initial := LoadMap "c:/initial.tif";
+
+    Repeat 10 {{
+        step = step;
+
+        // Number of the current step.
+        currentStep := Step step;
+
+        // Initial map in the first step, and the result of the previous step in the others.
+        previous := MuxMap initial accumulated;
+
+        // Calculated over the map received from the Mux.
+        accumulated := CalculateMap {
+            expression = [ i1 + v1 ],
+            cellType = .int32,
+            nullValue = -9999,
+            resultSparsity = .dense
+        } {{
+            // i1
+            NumberMap previous 1;
+            // v1
+            NumberValue currentStep 1;
+        }};
+    }};
+}};
+```
+
 ---
 
 # EGO Script Syntax
@@ -1372,5 +1423,7 @@ The steps differ by group of calculator functors. Each group is described separa
 | Calculate Lookup Table Keys and Values | `CalculateLookupTableKeysAndValues` |
 
 [^8150]: Available in Dinamica EGO 8.15.0, currently a development version. Details may change before release.
+
+[^900]: Available in Dinamica EGO 9.0.0, currently a development version. Details may change before release.
 
 {% endraw %}

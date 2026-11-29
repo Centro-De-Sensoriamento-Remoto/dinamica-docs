@@ -74,6 +74,8 @@ Null propagation, the two map-calculator exceptions (`iX[LINE, COL]` returning 0
 
 Expression calculations can be compiled to native code automatically (requires the optional native expression support package), delivering near-C performance without any change to the model.
 
+When no other functor needs an input map after the calculator, the result can be written over that map instead of being allocated. See [Updating an input map in place](../Calculate-Functors.html#updating-an-input-map-in-place).[^900]
+
 ## Internal Name
 
 CalculateMap
@@ -84,5 +86,7 @@ CalculateMap
 - [Lesson 5: Implementing simple map algebra on Dinamica EGO](../guidebook/Simple-Map-Algebra.html) in the Guidebook
 
 [^8150]: Available in Dinamica EGO 8.15.0, currently a development version. Details may change before release.
+
+[^900]: Available in Dinamica EGO 9.0.0, currently a development version. Details may change before release.
 
 {% endraw %}

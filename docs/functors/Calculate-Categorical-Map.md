@@ -41,7 +41,7 @@ This is one of Dinamica EGO's six calculator functors. Its abbreviated (shorthan
 
 ## Notes
 
-All behavior — hook functor wiring, shared-cell evaluation and image virtualization across connected maps, null propagation, and the requirement that at least one map or Result Format be provided — is identical to [Calculate Map](Calculate-Map.html). See that functor's Notes for full details.
+All behavior — hook functor wiring, shared-cell evaluation and image virtualization across connected maps, null propagation, the requirement that at least one map or Result Format be provided, and [updating an input map in place](../Calculate-Functors.html#updating-an-input-map-in-place)[^900] — is identical to [Calculate Map](Calculate-Map.html). See that functor's Notes for full details.
 
 See [Calculate Functors — Complete Operator Documentation](../Calculate-Functors.html) for the complete expression language, null-value handling rules, and worked examples.
 
@@ -50,5 +50,7 @@ See [Calculate Functors — Complete Operator Documentation](../Calculate-Functo
 CalculateCategoricalMap
 
 [^8150]: Available in Dinamica EGO 8.15.0, currently a development version. Details may change before release.
+
+[^900]: Available in Dinamica EGO 9.0.0, currently a development version. Details may change before release.
 
 {% endraw %}
