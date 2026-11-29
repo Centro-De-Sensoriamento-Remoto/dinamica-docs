@@ -9,25 +9,36 @@ nav_exclude: true
 
 Changes compared to version [8.14.0](Release-Notes-8-14-0.html).
 
-## 1. Image expressions
+## 1. New features
+
+### Image expressions
 
 - **Local variables** - `let _a: EXPR, _b: EXPR in EXPR` declares local variables in image expressions. Each binding is evaluated once and can use the previous ones. See [Local Variables](Calculate-Functors.html#local-variables-let--in).
 - **Neighborhood reduce** - `nbReduce(iX, INIT, REDUCE, h, w)` combines the cells of a window into a single value. The accumulator `_acc` starts with `INIT`, and `REDUCE` combines it with each cell of the window, available through `_elem`, `_eline`, `_ecolumn` and `_eindex`. It is available in Calculate Map, Calculate Categorical Map and Calculate Multiple Maps. See [Neighborhood Reduce Operator](Calculate-Functors.html#10-neighborhood-reduce-operator).
 - **Null-preserving position access** - the new expression `iX[[line, col]]` returns the value of an image at the given position, like `iX[line, col]`, but returns null instead of 0 when the cell is null. See [Image Operators and Functions](Calculate-Functors.html).
-- Fixed the GPU implementation of `iX[line, col]`, which returned null instead of 0 for a null cell. It now behaves like the CPU implementation.
-- Fixed expressions that combine `iX[line, col]` with elements not supported on accelerator devices, such as `nbMinRef(...) + i1[line, column]`. Depending on the order of the elements, these expressions were marked as compatible with accelerator devices and sent to them. They now run on the processors.
-- Fixed the neighborhood functions in image expressions compiled to native code, which read the cells of the window as 32-bit real numbers. In maps of 64-bit real numbers, the values of the window lost precision.
 
----
-
-## 2. Calculate Multiple Maps
+### Calculate Multiple Maps
 
 - New functor [Calculate Multiple Maps](functors/Calculate-Multiple-Maps.html), shorthand `#*`, which evaluates a struct expression and returns one map for each field in a [Struct](types/Struct-Type.html).
 - New functor [Extract Struct Map](functors/Extract-Struct-Map.html), which retrieves a map from a Struct by name.
 
+### Map files
+
+- **Sparse GeoTIFF maps** - sparse maps saved as GeoTIFF (`.tif`) leave out of the file the blocks whose cells are all null, using the `SPARSE_OK` creation option of GDAL. The files are smaller, and the blocks left out are read as null cells by Dinamica EGO and by other software that reads GeoTIFF files with GDAL.
+
+### Functor editor
+
+- **Highlighting** - the expression editor highlights the `let` and `in` keywords, the local variables and the separators of `let`/`in` bindings, and the variables of `nbReduce()`.
+- **Window size** - the functor editor window opens large enough to show its content without scroll bars whenever it fits on the screen.
+- **Enlarging the window** - editors that benefit from more space, such as the editors of expressions, code, tables and lookup tables, now grow when the functor editor window is enlarged, sharing the additional height. Before, this only happened when the window had a single port.
+
+### Console
+
+- **Viewers ignored** - DinamicaConsole ignores the viewers of the model being run. Output ports marked for inspection in the interface no longer keep their data in memory during the execution, and they no longer prevent the copy optimization from reusing that data. The model written with the `--output` option does not include the viewers.
+
 ---
 
-## 3. Performance
+## 2. Performance
 
 None of these changes affect results.
 
@@ -65,37 +76,31 @@ None of these changes affect results.
 
 ---
 
-## 4. Map files
+## 3. Changes
 
 - **GeoTIFF compression** - compressed GeoTIFF (`.tif`) maps are now saved with DEFLATE instead of LZW, and the compression uses up to 4 threads.
-- **Sparse GeoTIFF maps** - sparse maps saved as GeoTIFF (`.tif`) leave out of the file the blocks whose cells are all null, using the `SPARSE_OK` creation option of GDAL. The files are smaller, and the blocks left out are read as null cells by Dinamica EGO and by other software that reads GeoTIFF files with GDAL.
 - **ER Mapper maps with extra data** - ER Mapper (`.ers`) maps whose data file is larger than the header describes are now rejected when the map is opened, however they are loaded, including when kept on disk and read on demand.
+- Removed the Twitter entry from the Help menu.
+- The expression editor opens showing the beginning of the expression.
 
 ---
 
-## 5. Interface
+## 4. Bug fixes
 
-### General
+### Image expressions
 
-- Removed the Twitter entry from the Help menu.
+- Fixed the GPU implementation of `iX[line, col]`, which returned null instead of 0 for a null cell. It now behaves like the CPU implementation.
+- Fixed expressions that combine `iX[line, col]` with elements not supported on accelerator devices, such as `nbMinRef(...) + i1[line, column]`. Depending on the order of the elements, these expressions were marked as compatible with accelerator devices and sent to them. They now run on the processors.
+- Fixed the neighborhood functions in image expressions compiled to native code, which read the cells of the window as 32-bit real numbers. In maps of 64-bit real numbers, the values of the window lost precision.
+
+### Interface
+
 - Opening the documentation of a functor from the graph action bar no longer hides the navigation panel of the documentation website.
 - Fixed importing a submodel into a model that contains a hollow functor.
 - Functor and submodel tooltips break their lines at the real width of the text, so lines are no longer broken too early or too wide.
-- **Resource utilization** - the maps, tables and lookup tables received through functors such as Number Map and Number Table are listed as used by the functor that contains them until it ends, also while the calculation runs. Before, they were not listed after the container received them. This applies to every functor that contains such functors, such as the calculators, Calculate Python Expression, Calculate R Expression, the select functors and the Weights of Evidence functors. The maps and tables that these functors create are listed as used by them from the moment they are created, instead of by the last functor they contain, and a map that Calculate Map or Calculate Categorical Map updates in place is listed as its result from the moment it is chosen. The same applies to the Resources tab of DinamicaConsole.
 - **Linux** - fixed the graph action bar, which could disappear or lose its transparency. OpenGL rendering is no longer forced, avoiding display problems on newer Linux systems.
-
-### Functor editor
-
-- **Highlighting** - the expression editor highlights the `let` and `in` keywords, the local variables and the separators of `let`/`in` bindings, and the variables of `nbReduce()`.
 - **Identifiers shown with names and icons** - fixed several problems in expressions whose identifiers are shown with their names and icons. Long lines could extend past the right edge of the editor and hide part of the expression, the expression could be displayed incorrectly, the arrow keys could move the cursor to the wrong place, double-clicking an identifier did not always select it, and undo could stop working or restore the wrong text. Typing in long expressions is also faster.
-- The expression editor opens showing the beginning of the expression.
-- **Window size** - the functor editor window opens large enough to show its content without scroll bars whenever it fits on the screen.
-- **Enlarging the window** - editors that benefit from more space, such as the editors of expressions, code, tables and lookup tables, now grow when the functor editor window is enlarged, sharing the additional height. Before, this only happened when the window had a single port.
 - **Resizing** - port descriptions and messages are no longer displayed with wrong line breaks or cut off after resizing or scrolling the window, and the editors no longer flicker while the window is resized.
+- **Resource utilization** - the maps, tables and lookup tables received through functors such as Number Map and Number Table are listed as used by the functor that contains them until it ends, also while the calculation runs. Before, they were not listed after the container received them. This applies to every functor that contains such functors, such as the calculators, Calculate Python Expression, Calculate R Expression, the select functors and the Weights of Evidence functors. The maps and tables that these functors create are listed as used by them from the moment they are created, instead of by the last functor they contain, and a map that Calculate Map or Calculate Categorical Map updates in place is listed as its result from the moment it is chosen. The same applies to the Resources tab of DinamicaConsole.
 
----
-
-## 6. Console
-
-- **Viewers ignored** - DinamicaConsole ignores the viewers of the model being run. Output ports marked for inspection in the interface no longer keep their data in memory during the execution, and they no longer prevent the copy optimization from reusing that data. The model written with the `--output` option does not include the viewers.
 {% endraw %}
