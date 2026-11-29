@@ -81,6 +81,7 @@ None of these changes affect results.
 - Opening the documentation of a functor from the graph action bar no longer hides the navigation panel of the documentation website.
 - Fixed importing a submodel into a model that contains a hollow functor.
 - Functor and submodel tooltips break their lines at the real width of the text, so lines are no longer broken too early or too wide.
+- **Resource utilization** - the maps, tables and lookup tables received through functors such as Number Map and Number Table are listed as used by the functor that contains them until it ends, also while the calculation runs. Before, they were not listed after the container received them. This applies to every functor that contains such functors, such as the calculators, Calculate Python Expression, Calculate R Expression, the select functors and the Weights of Evidence functors. The maps and tables that these functors create are listed as used by them from the moment they are created, instead of by the last functor they contain, and a map that Calculate Map or Calculate Categorical Map updates in place is listed as its result from the moment it is chosen. The same applies to the Resources tab of DinamicaConsole.
 - **Linux** - fixed the graph action bar, which could disappear or lose its transparency. OpenGL rendering is no longer forced, avoiding display problems on newer Linux systems.
 
 ### Functor editor
