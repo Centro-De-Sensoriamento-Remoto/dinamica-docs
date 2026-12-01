@@ -55,6 +55,7 @@ None of these changes affect results.
 
 - The copy optimization, which decides which functors copy the data they receive before changing it, was rewritten following the definition in "The Dinamica EGO Virtual Machine" (Ferreira, Soares-Filho and Pereira, Science of Computer Programming 173, 2019).
 - The debug log lists, under the `FUNCTOR_COPY_ANALYSIS` subsystem, every input port that copies its data, the reason for the copy and the steps of the analysis that led to it.
+- **Copying sparse maps** - copying a sparse map, such as a map loaded with the storage mode `.loadAsSparse` or a sparse result of a calculator, copies only its non-null cells instead of visiting every cell of the map. This applies to the copies made by the copy optimization and to the copies received by viewers.
 
 ### Loading maps
 
