@@ -49,8 +49,8 @@ See [Calculate Functors — Complete Operator Documentation](../Calculate-Functo
 
 CalculateCategoricalMap
 
-[^8150]: Available in Dinamica EGO 8.15.0, currently a development version. Details may change before release.
+[^8150]: Available in Dinamica EGO 8.15.0 and later versions. Version 8.15.0 is a development version, superseded by development version 9.0.0. Details may change before release.
 
-[^900]: Available in Dinamica EGO 9.0.0, currently a development version. Details may change before release.
+[^900]: Available in Dinamica EGO 9.0.0 and later versions. Version 9.0.0 is currently under development, and details may change before release.
 
 {% endraw %}

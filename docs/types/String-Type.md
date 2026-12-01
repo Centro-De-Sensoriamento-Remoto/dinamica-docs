@@ -38,7 +38,7 @@ with multiple lines.
 Note that line breaks do not need to be marked using any special syntax."
 ```
 
-### Raw String Format (starting on Dinamica 5.0.1)
+### Raw String Format (Dinamica 5.0.1 and later)
 
 A raw string uses the following syntax:
 

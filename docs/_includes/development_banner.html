@@ -1,5 +1,5 @@
 {% if page.development %}
 <div style="border-left: 4px solid #f0ad4e; padding: 0.6em 1em; margin: 1em 0;">
-<strong>Development version.</strong> This page describes a feature available in Dinamica EGO {{ page.since }}, which is currently under development. It may change before release.
+<strong>Development version.</strong> This page describes a feature available in Dinamica EGO {{ page.since }} and later versions. {% if page.since == "8.15.0" %}Version 8.15.0 is a development version, superseded by development version 9.0.0.{% else %}Version {{ page.since }} is currently under development.{% endif %} The feature may change before release.
 </div>
 {% endif %}

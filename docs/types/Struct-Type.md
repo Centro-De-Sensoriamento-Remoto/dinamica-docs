@@ -33,6 +33,6 @@ Structs can't be converted to or from any other type.
 
 See [Type System](../Type-System.html) for the complete conversion reference across all types.
 
-[^8150]: Available in Dinamica EGO 8.15.0, currently a development version. Details may change before release.
+[^8150]: Available in Dinamica EGO 8.15.0 and later versions. Version 8.15.0 is a development version, superseded by development version 9.0.0. Details may change before release.
 
 {% endraw %}

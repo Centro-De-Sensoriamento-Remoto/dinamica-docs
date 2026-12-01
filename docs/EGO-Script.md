@@ -505,7 +505,7 @@ proximityMap := ## [
 ] .int8 .default .no .none;
 ```
 
-From version 8.15.0, the `resultIsSparse` port of Calculate Map, Calculate Categorical Map and Calculate Multiple Maps is replaced by `resultSparsity`, whose values are `.dense`, `.sparse` and `.auto`, the default. In the examples above, `resultIsSparse = .no` and `.no` are then written as `resultSparsity = .auto` and `.auto`. Scripts created with earlier versions keep working: `.no` is read as `.dense` and `.yes` as `.sparse`.[^8150]
+In version 8.15.0 and later, the `resultIsSparse` port of Calculate Map, Calculate Categorical Map and Calculate Multiple Maps is replaced by `resultSparsity`, whose values are `.dense`, `.sparse` and `.auto`, the default. In the examples above, `resultIsSparse = .no` and `.no` are then written as `resultSparsity = .auto` and `.auto`. Scripts created with earlier versions keep working: `.no` is read as `.dense` and `.yes` as `.sparse`.[^8150]
 
 ```
 hilltops := % [
@@ -1020,6 +1020,6 @@ When the GUI saves a script or generates an EGO Script fragment, a set of option
 | **Use abbreviated syntax for Calculate family functors** | Whether the `Calculate` family is written using the shorthand symbol (`#`, `##`, `#*`, `%`, etc.) or the full functor name. See the [Calculator functor shorthand](#calculator-functor-shorthand) section for details. |
 | **Preferred number of columns before wrapping comments** | The line width at which the generator wraps long comment text. |
 
-[^8150]: Available in Dinamica EGO 8.15.0, currently a development version. Details may change before release.
+[^8150]: Available in Dinamica EGO 8.15.0 and later versions. Version 8.15.0 is a development version, superseded by development version 9.0.0. Details may change before release.
 
 {% endraw %}

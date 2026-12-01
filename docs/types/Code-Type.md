@@ -17,7 +17,7 @@ The code editor presents a larger, code-oriented text area suited to writing mul
 
 Code Type has its own literal syntax, parsed directly rather than going through a conversion — it accepts either of two forms.
 
-**Raw string.** The same `$"<delimiter>( raw_characters )<delimiter>"` syntax used by [String Type](String-Type.html) constants (see [String Type's Raw String Format](String-Type.html#raw-string-format-starting-on-dinamica-501)): `raw_characters` is used directly as the script text, with no encoding involved, and `<delimiter>` is any character that, together with the closing parenthesis, doesn't appear inside the script — it can be omitted entirely when the closing parenthesis alone doesn't appear in the content. This is the form the GUI code editor generates when it writes a constant:
+**Raw string.** The same `$"<delimiter>( raw_characters )<delimiter>"` syntax used by [String Type](String-Type.html) constants (see [String Type's Raw String Format](String-Type.html#raw-string-format-dinamica-501-and-later)): `raw_characters` is used directly as the script text, with no encoding involved, and `<delimiter>` is any character that, together with the closing parenthesis, doesn't appear inside the script — it can be omitted entirely when the closing parenthesis alone doesn't appear in the content. This is the form the GUI code editor generates when it writes a constant:
 
 ```
 $"(import numpy as np

@@ -912,7 +912,7 @@ result := CalculateMap {
 }};
 ```
 
-From version 8.15.0, the `resultIsSparse` port is replaced by `resultSparsity`, whose values are `.dense`, `.sparse` and `.auto`, the default. The same calculation, letting the functor choose how the result is stored:[^8150]
+In version 8.15.0 and later, the `resultIsSparse` port is replaced by `resultSparsity`, whose values are `.dense`, `.sparse` and `.auto`, the default. The same calculation, letting the functor choose how the result is stored:[^8150]
 
 ```
 // Shorthand — normalise a map to the [0, 1] range
@@ -1037,7 +1037,7 @@ landUse := CalculateCategoricalMap {
 }};
 ```
 
-From version 8.15.0, `.no` and `resultIsSparse = .no` above are written as `.auto` and `resultSparsity = .auto`, as in [Calculate Map](#calculatemap--1).[^8150]
+In version 8.15.0 and later, `.no` and `resultIsSparse = .no` above are written as `.auto` and `resultSparsity = .auto`, as in [Calculate Map](#calculatemap--1).[^8150]
 
 ## CalculateValue (`$`)
 
@@ -1422,8 +1422,8 @@ The steps differ by group of calculator functors. Each group is described separa
 | Calculate Lookup Table Values | `CalculateLookupTableValues` |
 | Calculate Lookup Table Keys and Values | `CalculateLookupTableKeysAndValues` |
 
-[^8150]: Available in Dinamica EGO 8.15.0, currently a development version. Details may change before release.
+[^8150]: Available in Dinamica EGO 8.15.0 and later versions. Version 8.15.0 is a development version, superseded by development version 9.0.0. Details may change before release.
 
-[^900]: Available in Dinamica EGO 9.0.0, currently a development version. Details may change before release.
+[^900]: Available in Dinamica EGO 9.0.0 and later versions. Version 9.0.0 is currently under development, and details may change before release.
 
 {% endraw %}
