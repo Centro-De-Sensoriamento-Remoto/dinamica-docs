@@ -780,7 +780,7 @@ When a null-strict input map is sparse, the calculation skips its null cells, be
 - less than 1% of its cells are non-null, or the map has less than 5000 cells;
 - the expression does not use `abort`, since skipping cells could skip an `abort`.
 
-If several input maps meet these conditions, the one with the fewest non-null cells is used. When a map is used this way, the calculation runs on the processors and without parallelism. The map used is listed in the debug log, under the `FUNCTOR_EXECUTION` subsystem. With the Result Sparsity port set to `.auto`, the result is sparse whenever a map is used this way, and dense otherwise.
+If several input maps meet these conditions, the one with the fewest non-null cells is used. When a map is used this way, the calculation runs on the processors. When the result is sparse, the non-null cells of that map are divided among multiple tasks.[^900] The map used is listed in the debug log, under the `FUNCTOR_EXECUTION` subsystem. With the Result Sparsity port set to `.auto`, the result is sparse whenever a map is used this way, and dense otherwise.
 
 ### How a map is classified
 
