@@ -20,15 +20,24 @@ When placed inside a Workdir, the file name used by the functor becomes relative
 
 See the model `mato grosso road with workdirs.egoml` in `guidebook dinamica\extras\examples\run lucc northern mato grosso\run roads with and workdirs` of the [Guidebook dataset](extra/guidebook_dinamica.7z).
 
-## Loading Files from Zip Files
+## Loading Files from Archives and Compressed Files
 
-Maps, tables, lookup tables and Weights of Evidence files can be loaded from [zip](https://en.wikipedia.org/wiki/Zip_(file_format)) files.
+A [Workdir](functors/Workdir.html) can point to an archive or a compressed file instead of a folder. Set the "folder" input port of the [Workdir](functors/Workdir.html) to the archive name and place the file loader ([Load Map](functors/Load-Map.html), [Load Weights](functors/Load-Weights.html), etc.) inside the [Workdir](functors/Workdir.html). The file name used by the loader is the path of the file inside the archive.
 
-[Zip](https://en.wikipedia.org/wiki/Zip_(file_format)) files are useful to pack all files used by a model in a single archive. However, zipping all files does not increase the amount of data that Dinamica EGO can handle simultaneously. Behind the curtains, Dinamica unzips the files into a temporary folder and loads them from there.
+The supported archives depend on the loader:
 
-To read a file located in a [zip](https://en.wikipedia.org/wiki/Zip_(file_format)) file, you have to use a [Workdir](functors/Workdir.html) container. Then, edit the [Workdir](functors/Workdir.html) and use the [zip](https://en.wikipedia.org/wiki/Zip_(file_format)) file name in the "folder" input port. Place a file loader ([Load Map](functors/Load-Map.html), [Load Weights](functors/Load-Weights.html) etc) inside the [Workdir](functors/Workdir.html) container. The file name mentioned in the file loader must match the name used by the file contained in the [zip](https://en.wikipedia.org/wiki/Zip_(file_format)) archive.
+| Loader | Supported archives and compressed files |
+|---|---|
+| [Load Map](functors/Load-Map.html), [Load Categorical Map](functors/Load-Categorical-Map.html) | `.zip`, `.tar`, `.tar.gz`, `.tgz`, `.7z`, `.rar` and `.gz`, stored locally or at a URL |
+| [Load Table](functors/Load-Table.html), [Load Lookup Table](functors/Load-Lookup-Table.html), [Load Weights](functors/Load-Weights.html) | Local `.zip` only |
 
-The same approach works for maps stored in `.tar`, `.tar.gz`, `.tgz`, `.7z`, `.rar` and `.gz` files, and for archives stored at a URL. The [Workdir](functors/Workdir.html) page lists all the supported locations.
+Maps are read directly from the archive, without being extracted to disk. Remote archives are also read without being downloaded to disk first. Maps in ER Mapper format (`.ers`) are the exception: they can only be read from local `.zip` files, which are extracted to a temporary folder and loaded from there. Tables, lookup tables and Weights of Evidence files are also extracted to a temporary folder.
+
+A `.gz` file holds a single file, so the file name used by the loader is ignored and can be any name.
+
+Packing the files of a model in an archive does not increase the amount of data that Dinamica EGO can handle simultaneously. Maps stored in compressed files (`.zip`, `.tar.gz`, `.tgz`, `.7z`, `.rar` and `.gz`) are loaded by a single task, since these formats must be decompressed from the beginning to reach a given position in the file. Maps stored uncompressed, in a folder or in a `.tar` file, are loaded by several tasks.
+
+The [Workdir](functors/Workdir.html) page lists all the supported locations, including remote folders, S3 paths and STAC searches.
 
 ## Loops
 
