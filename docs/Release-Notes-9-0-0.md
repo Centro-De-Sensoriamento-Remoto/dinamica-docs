@@ -76,6 +76,14 @@ None of these changes affect results.
 - **Extracting categorical attributes with sparse category maps** - when the category map of [Extract Categorical Map Attributes](functors/Extract-Categorical-Map-Attributes.html) is a sparse map, such as a map loaded with the storage mode `.loadAsSparse`, only its non-null cells are visited, since the cells whose category is null are ignored.
 - **Saving maps** - [Save Map](functors/Save-Map.html) writes the cells to the file in blocks of lines instead of one line at a time, in every format except ASCII (`.asc`). Maps kept in memory are written directly from their cells, without an intermediate copy. Sparse maps are written by visiting only their non-null cells, instead of looking up each cell of the map. GeoTIFF (`.tif`) maps with a single layer are written to the file one whole strip at a time, without an intermediate copy.
 
+### Tables
+
+- **Building and freeing tables** - tables use less memory and are built, copied and freed faster. The index used to find the rows of a table by their keys stores only the position of each row instead of a copy of its keys, and the columns of tables with few rows no longer reserve space for 2048 values. Models that create many small tables, such as sub-tables, benefit the most.
+- **Sub-tables** - [Set Table By Key](functors/Set-Table-By-Key.html) and [Get Table From Key](functors/Get-Table-From-Key.html) look only at the rows whose keys start with the given keys, instead of visiting every row of the table.
+- **Adding key columns** - adding a key column to a table, as done by [Add Table Column](functors/Add-Table-Column.html), no longer rebuilds the index of the table.
+- **Merging sub-tables** - tables built from many sub-tables, as with [Set Table By Key](functors/Set-Table-By-Key.html), merge them much faster. The rows of each sub-table are added to the index of the table in key order, at a constant cost per row.
+- **Finding rows by their keys** - finding a row by its keys, as done by [Get Table Value](functors/Get-Table-Value.html) and by the table references of the calculators, is faster in tables with many rows, especially when the keys are strings.
+
 ---
 
 ## 3. Changes
@@ -84,6 +92,7 @@ None of these changes affect results.
 - **ER Mapper maps with extra data** - ER Mapper (`.ers`) maps whose data file is larger than the header describes are now rejected when the map is opened, however they are loaded, including when kept on disk and read on demand.
 - Removed the Twitter entry from the Help menu.
 - The expression editor opens showing the beginning of the expression.
+- **Removing key columns** - removing a key column from a table now fails and leaves the table unchanged when the remaining key columns would contain duplicated keys. Before, the rows with duplicated keys were kept in the table but could no longer be found by their keys.
 
 ---
 
@@ -104,5 +113,12 @@ None of these changes affect results.
 - **Identifiers shown with names and icons** - fixed several problems in expressions whose identifiers are shown with their names and icons. Long lines could extend past the right edge of the editor and hide part of the expression, the expression could be displayed incorrectly, the arrow keys could move the cursor to the wrong place, double-clicking an identifier did not always select it, and undo could stop working or restore the wrong text. Typing in long expressions is also faster.
 - **Resizing** - port descriptions and messages are no longer displayed with wrong line breaks or cut off after resizing or scrolling the window, and the editors no longer flicker while the window is resized.
 - **Resource utilization** - the maps, tables and lookup tables received through functors such as Number Map and Number Table are listed as used by the functor that contains them until it ends, also while the calculation runs. Before, they were not listed after the container received them. This applies to every functor that contains such functors, such as the calculators, Calculate Python Expression, Calculate R Expression, the select functors and the Weights of Evidence functors. The maps and tables that these functors create are listed as used by them from the moment they are created, instead of by the last functor they contain, and a map that Calculate Map or Calculate Categorical Map updates in place is listed as its result from the moment it is chosen. The same applies to the Resources tab of DinamicaConsole.
+
+### Tables
+
+- Fixed [Get Table From Key](functors/Get-Table-From-Key.html), which compared only the last of the given keys. Given the keys `[1, 5]`, it also returned the rows whose keys start with `[2, 5]`.
+- Fixed [Set Table By Key](functors/Set-Table-By-Key.html), which could fail or keep rows that should have been replaced when one of the replaced rows was the last row of the table.
+- Fixed table columns whose number of rows became a multiple of 2048 when resized, as when adding a column to a table or merging sub-tables. The last 2048 rows of the column could get wrong values, and rows added afterwards could overwrite existing ones.
+- Fixed removing a key column from a table with sub-tables that had not been merged yet, which could fail or leave the table invalid.
 
 {% endraw %}
