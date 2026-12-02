@@ -25,7 +25,7 @@ Each worker keeps its own queue of tasks. A worker that runs out of tasks takes 
 - **Loop steps.** The steps of a loop can run at the same time when three conditions hold: no mux is used directly inside the loop, nothing produced inside the loop is used outside it, and no functor inside the loop is used as a submodel's output port. Adding a mux, such as `MuxValue 0 0`, forces the steps to run in sequence. When the steps run in parallel, they are grouped into tasks, and each task runs the loop for a subset of the inputs. See [The one exception: feedback in loops](Basic-Data-Flow.html#the-one-exception-feedback-in-loops). The Explorer's **Attributes** column shows whether a loop can run several steps at the same time.
 
 ![A loop that meets the conditions has its steps divided among tasks, each running the loop body for a subset of the inputs.](image/parallel_loop_steps.png)
-- **Map loading.** Maps are loaded in parallel.
+- **Map loading.** Maps are loaded in parallel, except maps stored in compressed files and archives (`.gz`, `.zip`, `.7z`, `.rar`, `.tar.gz` and `.tgz`), which are loaded by a single task, since these formats must be decompressed from the beginning to reach a given position in the file. See [Loading Files from Archives and Compressed Files](Model-Tips.html#loading-files-from-archives-and-compressed-files).
 - **Work inside a functor.** Many functors split their own job, such as processing a map, into tasks that run on different workers. The number of tasks is set by the granularity. These tasks can create new tasks and can depend on each other in complex chains, and a functor can gather tasks into task groups and wait for a whole group to finish.
 
 ### Example: Calc Cost Map

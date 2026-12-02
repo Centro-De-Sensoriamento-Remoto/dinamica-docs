@@ -6,7 +6,7 @@ parent: "Getting Started"
 {% raw %}
 # Environment Variables
 
-Some Dinamica EGO settings can be defined through environment variables. Every variable name starts with `DINAMICA_EGO_X_`, where `X` is Dinamica EGO's major version number. The exception is `DINAMICA_EGO_SKIP_TEMP_CLEANUP`, which has no version number. For example, the temporary folder of Dinamica EGO 8 is set with `DINAMICA_EGO_8_TEMP_DIR`.
+Some Dinamica EGO settings can be defined through environment variables. Every variable name starts with `DINAMICA_EGO_X_`, where `X` is Dinamica EGO's major version number. The exception is `DINAMICA_EGO_SKIP_TEMP_CLEANUP`, which has no version number. The [GDAL configuration options](#gdal-configuration-options) use the names defined by GDAL. For example, the temporary folder of Dinamica EGO 8 is set with `DINAMICA_EGO_8_TEMP_DIR`.
 
 ## How Settings Are Looked Up
 
@@ -46,6 +46,14 @@ These variables are meant for development builds and for troubleshooting. Regula
 | `DINAMICA_EGO_X_PDB_PATH` | Windows only. Folder with the debug symbol (`.pdb`) files used to print stack traces when Dinamica EGO crashes. When not defined, the installation folder is used. |
 | `DINAMICA_EGO_X_MAC_DEV_PATH` | macOS only. Folder with the Dinamica EGO binaries, used instead of the folder of the running executable. Intended for development builds. |
 | `DINAMICA_EGO_SKIP_TEMP_CLEANUP` | Not versioned: the name is the same in every Dinamica EGO version. When defined with any non-empty value, the temporary folder is not removed when Dinamica EGO quits, so temporary maps and compiled libraries can be inspected after a run. |
+
+## GDAL Configuration Options
+
+Dinamica EGO reads and writes maps using the [GDAL](https://gdal.org/) library, which also accepts [configuration options](https://gdal.org/en/stable/user/configoptions.html) defined as environment variables. Unlike the variables above, these have no version number in their names, are read only from the environment, and are not shown in *Tools => Options*.
+
+| Variable | Description |
+| --- | --- |
+| `CPL_VSIL_CURL_CACHE_SIZE` | Maximum size, in bytes, of the memory cache that keeps the data read from remote maps, given by URLs or S3 paths. The cache avoids downloading the same data again when a remote map is loaded more than once, and uses memory only as remote data is read. When not defined, Dinamica EGO 9.0.0 and later use `268435456` (256 MB). |
 
 ## Defining an Environment Variable
 
