@@ -85,6 +85,9 @@ None of these changes affect results.
 - **Adding key columns** - adding a key column to a table, as done by [Add Table Column](functors/Add-Table-Column.html), no longer rebuilds the index of the table.
 - **Merging sub-tables** - tables built from many sub-tables, as with [Set Table By Key](functors/Set-Table-By-Key.html), merge them much faster. The rows of each sub-table are added to the index of the table in key order, at a constant cost per row.
 - **Finding rows by their keys** - finding a row by its keys, as done by [Get Table Value](functors/Get-Table-Value.html) and by the table references of the calculators, is faster in tables with many rows, especially when the keys are strings.
+- **Replacing sub-tables** - when [Set Table By Key](functors/Set-Table-By-Key.html) replaces a sub-table with many rows, the rows are removed with a single pass over the index of the table, instead of searching the index for each row.
+- **Combining sub-tables** - [Set Table By Key](functors/Set-Table-By-Key.html) with Combine Sub Tables set visits the rows of the sub-table and of the table together, in key order, instead of searching the table for each row of the sub-table. Combining a sub-table with 2 million rows is more than 10 times faster.
+- **Getting sub-tables** - [Get Table From Key](functors/Get-Table-From-Key.html) copies the rows of the result in blocks of consecutive rows and builds the index of the result without comparing keys.
 
 ---
 
@@ -122,5 +125,7 @@ None of these changes affect results.
 - Fixed [Set Table By Key](functors/Set-Table-By-Key.html), which could fail or keep rows that should have been replaced when one of the replaced rows was the last row of the table.
 - Fixed table columns whose number of rows became a multiple of 2048 when resized, as when adding a column to a table or merging sub-tables. The last 2048 rows of the column could get wrong values, and rows added afterwards could overwrite existing ones.
 - Fixed removing a key column from a table with sub-tables that had not been merged yet, which could fail or leave the table invalid.
+- Fixed [Set Table By Key](functors/Set-Table-By-Key.html) replacing a sub-table while other sub-tables with related keys had not been merged into the table yet. It could keep rows that should have been replaced or fail because of duplicated keys.
+- Fixed [Get Table From Key](functors/Get-Table-From-Key.html), which did not find the rows of a sub-table inserted under fewer keys that had not been merged into the table yet.
 
 {% endraw %}
