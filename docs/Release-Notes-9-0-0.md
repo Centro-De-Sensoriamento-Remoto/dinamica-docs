@@ -90,6 +90,12 @@ None of these changes affect results.
 - **Combining sub-tables** - [Set Table By Key](functors/Set-Table-By-Key.html) with Combine Sub Tables set visits the rows of the sub-table and of the table together, in key order, instead of searching the table for each row of the sub-table. Combining a sub-table with 2 million rows is more than 10 times faster.
 - **Getting sub-tables** - [Get Table From Key](functors/Get-Table-From-Key.html) copies the rows of the result in blocks of consecutive rows and builds the index of the result without comparing keys.
 
+### Categories
+
+- **Consecutive categories** - categories without names or colors of their own, such as the categories determined automatically from the values of a map, are stored as ranges of consecutive values instead of one value at a time. When the category values are mostly consecutive, the categories use less memory and checking whether a value is a category, as done for each cell by [Calc Areas](functors/Calc-Areas.html) and [Calc Neighborhood](functors/Calc-Neighborhood.html), is faster.
+- **For Each Category** - when running for several categories simultaneously, [For Each Category](functors/For-Each-Category.html) no longer searches for each category starting from the first one. The time spent finding the categories grew with the square of the number of categories and reached several seconds with 100,000 categories.
+- **Removing categories that do not occur in the map** - [Load Categorical Map](functors/Load-Categorical-Map.html) with Recreate Categories set and [Assign Map Categories](functors/Assign-Map-Categories.html) without given categories remove the categories that do not occur in the map without searching for each category by its position, which also took time that grew with the square of the number of categories.
+
 ---
 
 ## 3. Changes
@@ -128,5 +134,9 @@ None of these changes affect results.
 - Fixed removing a key column from a table with sub-tables that had not been merged yet, which could fail or leave the table invalid.
 - Fixed [Set Table By Key](functors/Set-Table-By-Key.html) replacing a sub-table while other sub-tables with related keys had not been merged into the table yet. It could keep rows that should have been replaced or fail because of duplicated keys.
 - Fixed [Get Table From Key](functors/Get-Table-From-Key.html), which did not find the rows of a sub-table inserted under fewer keys that had not been merged into the table yet.
+
+### Categories
+
+- Fixed the comparison of the categories of two maps when only the categories of one of them had names or colors assigned. Maps with the same categories, names and colors were considered different, and maps that differed only by additional categories with larger values were considered equal. This comparison is used, for example, when layers are added to a multi-layer map.
 
 {% endraw %}
