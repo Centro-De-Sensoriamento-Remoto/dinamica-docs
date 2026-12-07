@@ -32,7 +32,7 @@ A new option window is available to enter model information and to set Dinamica 
 
 
 
-The Options window is divided into 7 tabs. The General tab has options for filling in information on the model properties and model backup settings.The System tab holds options related to system setup, such as enabling and disabling auto updates. The Metadata allows inspecting and editing the current metadata template for output maps. The Integration tab enables configuring the active session name and plugins such as R Integration with Dinamica. The execution defines the number of processors, the use of GPU and parallel processing options. The EGO script tab defines the EGO script format. The Advanced tab enables the user to set memory management and parallel processing behavior.
+The Options window is divided into 8 tabs. The General tab has options for filling in information on the model properties and model backup settings.The System tab holds options related to system setup, such as enabling and disabling auto updates. The Metadata allows inspecting and editing the current metadata template for output maps. The Integration tab enables configuring the active session name and plugins such as R Integration with Dinamica. The Execution tab defines the number of workers, the parallel processing options, the submodel expansion, the memory management policy, the use of GPU (Heterogeneous Computing) and the remote computing coordinator. The EGO Script tab defines the EGO script format. The Advanced tab holds the native expression compilation, the raster map virtualization, the temporary folder and the copy optimization. The Development tab holds experimental options.
 
 ---
 

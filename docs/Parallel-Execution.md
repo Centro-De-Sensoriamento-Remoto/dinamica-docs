@@ -66,7 +66,7 @@ The width of the graph at each point is the number of tasks that can run at the 
 
 ## Number of Workers
 
-The number of workers is set by **Tools → Options → Advanced → Automatically detect the number of processors available** in the graphical interface, or by the `-processors` option of [Dinamica Console](Dinamica-Console.html), where `0` means automatic detection. See [Number of Workers](gui/Options-And-Performance.html#number-of-workers), which also explains when using more workers than processors can help.
+The number of workers is set by **Tools → Options → Execution → General → Automatically detect the preferred number of workers** in the graphical interface, or by the `-processors` option of [Dinamica Console](Dinamica-Console.html), where `0` means automatic detection. See [Number of Workers](gui/Options-And-Performance.html#number-of-workers), which also explains when using more workers than processors can help.
 
 ## Granularity
 
