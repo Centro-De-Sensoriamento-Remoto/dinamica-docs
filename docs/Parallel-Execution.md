@@ -16,6 +16,20 @@ A worker runs one task at a time. Running a task can create more tasks, and a ta
 
 Each worker keeps its own queue of tasks. A worker that runs out of tasks takes one from the queue of another worker (**work stealing**), so the load is balanced while the model runs, without requiring the tasks to have the same size. Workers can process different parts of the same data at the same time; for example, different parts of a map can be read and written simultaneously.
 
+### Task Families
+
+The tasks created by one part of the model form a **family**. Each functor starts a family, and so does each task of a loop whose steps run at the same time. The tasks created while running a task of a family, such as the tasks a functor uses to process the parts of a map, belong to the same family.
+
+When choosing its next task, a worker prefers, in this order:
+
+1. A task of the family it ran last.
+2. A task of the family that most workers are running at the moment, from its own queue or taken from the queue of another worker.
+3. Any other task.
+
+Workers therefore tend to finish one part of the model before starting another. Tasks that use the same data run close in time, which makes better use of the processor caches, and fewer parts of the model keep data in memory at the same time. Families only change the order in which tasks run, never the results.
+
+Task families can be turned off with **Tools → Options → Execution → General → Task Families → Use task families**, or with the `-disable-task-families` option of [Dinamica Console](Dinamica-Console.html). A worker then takes the oldest task of its own queue and, when its queue is empty, the oldest task of another worker's queue. Clearing **Start a family for each simultaneous loop step**, or using `-disable-loop-step-families`, keeps the families of the functors, but the tasks of those loops belong to the family of the loop. The status bar shows both options as **Fam:**, with `F` for task families and `L` for the families of loop steps, and clicking it opens them in the Options dialog.
+
 ## What Runs in Parallel
 
 - **Independent functors.** Functors that have no data or sequence connection between them, directly or indirectly, can run at the same time.
@@ -104,6 +118,7 @@ The [Run Remotely](functors/Run-Remotely.html) container sends its content to an
 ## Monitoring Parallel Execution
 
 - While a model runs, hovering over the progress bar in the lower-left corner of the interface shows the task each worker is performing. See [Message Log](gui/Interface-Elements.html#message-log).
+- The **Workers** tab of the **Execution Monitor** (Window → Execution Monitor) shows, for each worker, its status, the number of tasks in its queue, the task it is running, its task group and functor, and the family of the last task with a family it ran. The oldest family still active is marked "(oldest active)". The monitor is updated while a model runs when **Tools → Options → Execution → General → Resource Tracking → Show cpu and memory usage information during model execution** is checked.
 - **Show model bottleneck only**, in the [Explorer](gui/Interface-Elements.html#explorer), shows only the 10% of functors with the largest total execution time.
 - Running [Dinamica Console](Dinamica-Console.html) with `-profile` in an interactive terminal opens a text interface with tabs for the message log, the workers, the accelerator devices and memory use.
 {% endraw %}

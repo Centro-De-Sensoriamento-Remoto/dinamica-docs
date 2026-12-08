@@ -42,6 +42,11 @@ Changes compared to version [8.14.0](Release-Notes-8-14-0.html).
 
 None of these changes affect results.
 
+### Task scheduling
+
+- **Task families** - the tasks created by each functor, and by each task of a loop that runs its steps simultaneously, form a task family. A worker without work prefers the tasks of the family that most workers are running, so workers tend to finish one part of the model before starting another, tasks that use the same data run close in time and fewer parts of the model keep data in memory at the same time. Families can be turned off with "Tools => Options \| Execution \| General \| Task Families \| Use task families" or the `-disable-task-families` option, and the families of loop tasks with "Start a family for each simultaneous loop step" or `-disable-loop-step-families`. The status bar shows both options as "Fam:", and clicking it opens them in the Options dialog. See [Task Families](Parallel-Execution.html#task-families).
+- **Worker information** - the Workers tab of the Execution Monitor shows the number of tasks in each worker's queue and, for each worker running a task, the family of the last task with a family it ran, marking the oldest active family. The Workers tab of the DinamicaConsole `-profile` interface shows the last family of each worker. See [Monitoring Parallel Execution](Parallel-Execution.html#monitoring-parallel-execution).
+
 ### Calculators
 
 - **Skipping cells with null results** - Calculate Map, Calculate Categorical Map and Calculate Multiple Maps no longer evaluate the expression in cells where a null input map guarantees a null result. This is the case of expressions such as `i1 * 2 + i2` or `if isNull(i1) then null else i2`, where a null cell in `i1` always makes the result null. The cell is written as null without evaluating the expression or reading the other maps. In Calculate Multiple Maps, the cell is skipped only when the null input makes every field of the struct null. The input maps used this way are listed in the debug log, under the `FUNCTOR_EXECUTION` subsystem. The calculation on accelerator devices does not use this optimization.

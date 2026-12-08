@@ -33,6 +33,8 @@ See [Parallel Execution](Parallel-Execution.html) for how workers, granularity a
 - `-processors=[processors]` — Override the number of logical processors (workers) that should be used. Pass 0 to automatically use the total number of processor cores instead.
 - `-disable-parallel-functors` — Disable parallel processing of independent functors.
 - `-disable-parallel-steps` — Disable parallel processing of independent loop steps.
+- `-disable-task-families` — Disable [task families](Parallel-Execution.html#task-families), so workers no longer prefer the tasks of the parts of the model other workers are running.
+- `-disable-loop-step-families` — Do not start a task family for each task of loops that run steps simultaneously. These tasks belong to the family of the loop instead. Has no effect together with `-disable-task-families`.
 - `-disable-parallel-map-load` — Disable loading maps in parallel.
 - `-memory-allocation-policy=[memory-allocation-policy]` — Policy used to control memory allocation. Values: `PREFER_MEMORY=0`, `BALANCED=1`, `PREFER_DISK=2`, `MEMORY_ONLY=3`, `AGGRESSIVE=4`. See Memory Management for what each policy does; `BALANCED` and `AGGRESSIVE` are generally recommended for performance, with `AGGRESSIVE` being the more performance-oriented and `BALANCED` the more conservative choice.
 - `-disable-native-expressions` — Disable compilation of image expressions to native code. Expressions are evaluated using the default interpretation facility instead.
