@@ -98,18 +98,18 @@ This makes it possible to change the connection while the model runs, which help
 
 The **Requirement Expression** port of [Run Remotely](functors/Run-Remotely.html) limits which agents can run the container's content.
 
-When an agent connects to the coordinator, it reports four values about its machine. The requirement expression reads them as a lookup table, `t1`, with these keys:
+When an agent connects to the coordinator, it reports four values about itself and its machine. The requirement expression reads them as a lookup table, `t1`, with these keys:
 
 | Key | Value |
 | --- | --- |
-| `t1["numCpus"]` | Number of logical processors. |
+| `t1["numCpus"]` | Number of workers the agent uses to run jobs: the value of its `-processors` option or, when the option is not given, the number of processor cores detected on the machine. |
 | `t1["memoryGB"]` | Total memory, in whole gigabytes. |
 | `t1["numGpus"]` | Number of OpenCL compute devices (accelerator devices). |
 | `t1["tempSpaceGB"]` | Free space in the temporary folder, in whole gigabytes. |
 
 The values are measured once, when the agent connects. Memory and free space are rounded down to whole gigabytes.
 
-The coordinator evaluates the expression for each agent. An agent can run the job when the result is greater than zero; a result of zero or less, a null result or an evaluation error excludes the agent. For example, this expression only accepts agents with at least 8 logical processors and 32 GB of memory:
+The coordinator evaluates the expression for each agent. An agent can run the job when the result is greater than zero; a result of zero or less, a null result or an evaluation error excludes the agent. For example, this expression only accepts agents with at least 8 workers and 32 GB of memory:
 
 ```
 t1["numCpus"] >= 8 and t1["memoryGB"] >= 32
@@ -249,7 +249,7 @@ Script {{
         areas1997 := CalcAreas landscape1997 .no;
     }};
 
-    // Calculates the class areas of the 2000 landscape on an agent with at least 4 logical processors.
+    // Calculates the class areas of the 2000 landscape on an agent with at least 4 workers.
     _ := RunRemotely {
         coordinatorConnectionInfo = coordinator,
         networkErrorBehavior = .runLocally,
@@ -277,7 +277,7 @@ How it works:
 
 - **Two jobs at the same time.** The two Run Remotely containers do not depend on each other, so they run at the same time, as any two independent functors do (see [Parallel Execution](Parallel-Execution.html)). Each one posts its content to the coordinator as a separate job, and the coordinator assigns the jobs to two agents.
 - **Coordinator.** [Create Connection Info](functors/Create-Connection-Info.html) builds the address and port of the coordinator, passed to both containers. Without it, the containers use the coordinator set in **Tools → Options → Execution → Remote Computing**. Replace `192.168.0.10` and `5555` with the address and port of your coordinator.
-- **Requirement.** The second container only goes to an agent with at least 4 logical processors. See [Choosing Agents with Requirements](#choosing-agents-with-requirements).
+- **Requirement.** The second container only goes to an agent with at least 4 workers. See [Choosing Agents with Requirements](#choosing-agents-with-requirements).
 - **Maps stay on the agent.** Maps cannot cross the border of a Run Remotely container, so each container loads its own map. The agent reads the file on its own machine; in this example, the dataset is in `D:\guidebook dinamica` on every agent. The file names are defined with Map Filename outside the containers and converted to strings inside them, as explained in [Files Used Inside a Run Remotely Container](#files-used-inside-a-run-remotely-container).
 - **Results come back.** The area tables calculated by the agents are used outside the containers, by Save Table, which runs on the machine that runs the model and saves the files there.
 - **Network errors.** With **Network Error Behavior** set to **Run Locally**, a container whose job cannot be run remotely runs on the local machine instead.

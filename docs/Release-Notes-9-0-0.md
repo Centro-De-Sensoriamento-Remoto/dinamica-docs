@@ -104,6 +104,7 @@ None of these changes affect results.
 - **GeoTIFF compression** - compressed GeoTIFF (`.tif`) maps are now saved with DEFLATE instead of LZW, and the compression uses up to 4 threads.
 - **ER Mapper maps with extra data** - ER Mapper (`.ers`) maps whose data file is larger than the header describes are now rejected when the map is opened, however they are loaded, including when kept on disk and read on demand.
 - Removed the Twitter entry from the Help menu.
+- **Workers reported by agents** - an agent started with the `-processors` option reports that number of workers to the coordinator as `numCpus`, the value read by the Requirement Expression of [Run Remotely](functors/Run-Remotely.html). Before, it reported the number of processor cores detected on its machine, even when it ran jobs with a different number of workers. See [Choosing Agents with Requirements](Remote-Execution.html#choosing-agents-with-requirements).
 - The expression editor opens showing the beginning of the expression.
 - **Removing key columns** - removing a key column from a table now fails and leaves the table unchanged when the remaining key columns would contain duplicated keys. Before, the rows with duplicated keys were kept in the table but could no longer be found by their keys.
 
