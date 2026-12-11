@@ -41,6 +41,8 @@ None.
 
 When Border Cells is greater than zero, the bounds of each region are increased by "2 \* Border Cells" lines and columns.
 
+The region manager keeps the bounds of every region. When the region map has at most 100,000 regions and the bounds of the regions, including the border, add up to no more cells than the region map has, the mask of each region is created in advance, when the region manager is created. Otherwise, the mask of a region is created each time a functor uses it, such as [Regionalize Map](Regionalize-Map.html), [Get Region Info](Get-Region-Info.html) or [Merge Regional Maps](Merge-Regional-Maps.html), and is not kept. This avoids creating and storing a mask for every region of maps with very many regions, or with regions whose bounds overlap. In this case, the region manager keeps the region map while it exists. [Get All Regions Info](Get-All-Regions-Info.html) never creates the masks.
+
 Every [Merge Regional Maps](Merge-Regional-Maps.html) or [Merge Regional Categorical Maps](Merge-Regional-Categorical-Maps.html) that reads from this container's region manager must have a matching [Regional Map](Regional-Map.html) or [Regional Categorical Map](Regional-Categorical-Map.html) registering a map under the same name in that same region manager — otherwise the model reports an error. The reverse also holds: a [Regional Map](Regional-Map.html) or [Regional Categorical Map](Regional-Categorical-Map.html) with no matching merge functor is reported with a warning, since it registers a map that nothing reads back. Registering two maps under the same name for the same region manager is likewise reported with a warning.
 
 ## Internal Name

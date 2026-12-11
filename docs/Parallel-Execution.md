@@ -18,7 +18,7 @@ Each worker keeps its own queue of tasks. A worker that runs out of tasks takes 
 
 ### Task Families
 
-The tasks created by one part of the model form a **family**. Each functor starts a family, and so does each task of a loop whose steps run at the same time. The tasks created while running a task of a family, such as the tasks a functor uses to process the parts of a map, belong to the same family.
+The tasks created by one part of the model form a **family**. Each functor starts a family, and so does each task of a loop whose steps run at the same time. The tasks created while running a task of a family, such as the tasks a functor uses to process the parts of a map, belong to the same family. When **If possible, run independent functors simultaneously** is unchecked, or `-disable-parallel-functors` is used, the functors run one at a time in the same task and do not start families, so only the steps of loops that run at the same time start families.
 
 When choosing its next task, a worker prefers, in this order:
 

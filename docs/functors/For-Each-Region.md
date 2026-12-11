@@ -45,6 +45,8 @@ This container creates and manages the regions identified by a categorical map, 
 
 When there is no dependency between regions, this container may process several of them at the same time instead of one after another.
 
+The masks of the regions are created in advance or each time they are used, depending on the number of regions and on how much their bounds overlap, as described in the notes of [Region Manager](Region-Manager.html#notes).
+
 [Get Region Info](Get-Region-Info.html), [Regionalize Map](Regionalize-Map.html), [Regionalize Categorical Map](Regionalize-Categorical-Map.html), and [Region](Region.html) placed directly inside this container read the current region automatically through their own inputs, with no need to connect Region Manager or Step explicitly.
 
 The region manager this container exposes only supports splitting a map into its regions — it cannot be used to merge regional maps back together. Placing [Merge Regional Maps](Merge-Regional-Maps.html) or [Merge Regional Categorical Maps](Merge-Regional-Categorical-Maps.html) inside this container, reading from its region manager, causes the model to report an error. Placing [Regional Map](Regional-Map.html) or [Regional Categorical Map](Regional-Categorical-Map.html) here has no effect, since there is nothing for them to register a map against.

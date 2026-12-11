@@ -21,6 +21,7 @@ Changes compared to version [8.14.0](Release-Notes-8-14-0.html).
 
 - New functor [Calculate Multiple Maps](functors/Calculate-Multiple-Maps.html), shorthand `#*`, which evaluates a struct expression and returns one map for each field in a [Struct](types/Struct-Type.html).
 - New functor [Extract Struct Map](functors/Extract-Struct-Map.html), which retrieves a map from a Struct by name.
+- **Creating hooks** - the graph action bar of Calculate Multiple Maps has the button that creates its Number Map, Number Table and Number Value functors, as in Calculate Map. A new Calculate Multiple Maps is created with a Number Map inside it.[^900-devel-3]
 
 ### Map files
 
@@ -84,6 +85,7 @@ None of these changes affect results.
 - **Extracting categorical attributes with sparse category maps** - when the category map of [Extract Categorical Map Attributes](functors/Extract-Categorical-Map-Attributes.html) is a sparse map, such as a map loaded with the storage mode `.loadAsSparse`, only its non-null cells are visited, since the cells whose category is null are ignored.
 - **Extracting categorical attributes with many categories** - [Extract Categorical Map Attributes](functors/Extract-Categorical-Map-Attributes.html) is much faster when the category map has many categories. The dynamic and statistical attributes are calculated in a single pass over the map, the attributes of each category are kept together, and the rows of the result are added to the table in key order instead of being built as sub-tables and merged. With 4 million categories, it runs more than 6 times faster.
 - **Saving maps** - [Save Map](functors/Save-Map.html) writes the cells to the file in blocks of lines instead of one line at a time, in every format except ASCII (`.asc`). Maps kept in memory are written directly from their cells, without an intermediate copy. Sparse maps are written by visiting only their non-null cells, instead of looking up each cell of the map. GeoTIFF (`.tif`) maps with a single layer are written to the file one whole strip at a time, without an intermediate copy.
+- **Compressing GeoTIFF maps** - compressed GeoTIFF (`.tif`) maps are saved in strips of up to 256 Kbytes per layer instead of the default strips of GDAL, which usually hold a single line, so the cells are compressed faster. The cells are compressed in parallel only by the workers that are idle when the map is saved. When all workers are busy, the task that saves the map compresses the cells by itself, so saving maps no longer slows down the other tasks of the execution.[^900-devel-3]
 
 ### Tables
 
@@ -102,11 +104,16 @@ None of these changes affect results.
 - **For Each Category** - when running for several categories simultaneously, [For Each Category](functors/For-Each-Category.html) no longer searches for each category starting from the first one. The time spent finding the categories grew with the square of the number of categories and reached several seconds with 100,000 categories.
 - **Removing categories that do not occur in the map** - [Load Categorical Map](functors/Load-Categorical-Map.html) with Recreate Categories set and [Assign Map Categories](functors/Assign-Map-Categories.html) without given categories remove the categories that do not occur in the map without searching for each category by its position, which also took time that grew with the square of the number of categories.
 
+### Regions
+
+- **Region masks created on demand** - [Region Manager](functors/Region-Manager.html) and [For Each Region](functors/For-Each-Region.html) no longer create the masks of all regions in advance when the region map has more than 100,000 regions, or when the bounds of the regions, including the border, add up to more cells than the region map has. The mask of a region is created when a functor uses it, such as [Regionalize Map](functors/Regionalize-Map.html), [Get Region Info](functors/Get-Region-Info.html) or [Merge Regional Maps](functors/Merge-Regional-Maps.html), and is not kept. Region maps with millions of regions, such as maps that identify each patch, no longer spend hours and large amounts of memory creating the masks of every region before the regions are used. In these cases, the region manager keeps the region map while it exists. With fewer regions whose bounds do not overlap that much, the masks are still created in advance. See the notes of [Region Manager](functors/Region-Manager.html#notes).
+- **Get All Regions Info** - [Get All Regions Info](functors/Get-All-Regions-Info.html) calculates the bounds of the regions without creating their masks, using multiple tasks, and adds the rows to the table in key order, in batches.
+
 ---
 
 ## 3. Changes
 
-- **GeoTIFF compression** - compressed GeoTIFF (`.tif`) maps are now saved with DEFLATE instead of LZW, and the compression uses as many threads as the workers of the execution.
+- **GeoTIFF compression** - compressed GeoTIFF (`.tif`) maps are now saved with DEFLATE instead of LZW.
 - **ER Mapper maps with extra data** - ER Mapper (`.ers`) maps whose data file is larger than the header describes are now rejected when the map is opened, however they are loaded, including when kept on disk and read on demand.
 - Removed the Twitter entry from the Help menu.
 - **Workers reported by agents** - an agent started with the `-processors` option reports that number of workers to the coordinator as `numCpus`, the value read by the Requirement Expression of [Run Remotely](functors/Run-Remotely.html). Before, it reported the number of processor cores detected on its machine, even when it ran jobs with a different number of workers. See [Choosing Agents with Requirements](Remote-Execution.html#choosing-agents-with-requirements).
@@ -127,6 +134,7 @@ None of these changes affect results.
 
 - Opening the documentation of a functor from the graph action bar no longer hides the navigation panel of the documentation website.
 - Fixed importing a submodel into a model that contains a hollow functor.
+- Fixed the error shown when opening the functor editor of a new Number Map, or another functor that identifies its input by a number, placed directly in the script instead of inside a container.[^900-devel-3]
 - Functor and submodel tooltips break their lines at the real width of the text, so lines are no longer broken too early or too wide.
 - **Linux** - fixed the graph action bar, which could disappear or lose its transparency. OpenGL rendering is no longer forced, avoiding display problems on newer Linux systems.
 - **Identifiers shown with names and icons** - fixed several problems in expressions whose identifiers are shown with their names and icons. Long lines could extend past the right edge of the editor and hide part of the expression, the expression could be displayed incorrectly, the arrow keys could move the cursor to the wrong place, double-clicking an identifier did not always select it, and undo could stop working or restore the wrong text. Typing in long expressions is also faster.
@@ -145,5 +153,7 @@ None of these changes affect results.
 ### Categories
 
 - Fixed the comparison of the categories of two maps when only the categories of one of them had names or colors assigned. Maps with the same categories, names and colors were considered different, and maps that differed only by additional categories with larger values were considered equal. This comparison is used, for example, when layers are added to a multi-layer map.
+
+[^900-devel-3]: Available in Dinamica EGO 9.0.0-devel-3 and later versions.
 
 {% endraw %}
