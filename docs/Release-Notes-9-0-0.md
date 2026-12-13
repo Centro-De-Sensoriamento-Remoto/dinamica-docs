@@ -97,6 +97,7 @@ None of these changes affect results.
 - **Replacing sub-tables** - when [Set Table By Key](functors/Set-Table-By-Key.html) replaces a sub-table with many rows, the rows are removed with a single pass over the index of the table, instead of searching the index for each row.
 - **Combining sub-tables** - [Set Table By Key](functors/Set-Table-By-Key.html) with Combine Sub Tables set visits the rows of the sub-table and of the table together, in key order, instead of searching the table for each row of the sub-table. Combining a sub-table with 2 million rows is more than 10 times faster.
 - **Getting sub-tables** - [Get Table From Key](functors/Get-Table-From-Key.html) copies the rows of the result in blocks of consecutive rows and builds the index of the result without comparing keys.
+- **Faster table output in parallel functors** - [Get Elevation Graph Tops And Bases](functors/Get-Elevation-Graph-Tops-And-Bases.html), [Get Elevation Graph Info](functors/Get-Elevation-Graph-Info.html), [Get Elevation Graph Common Paths Summaries](functors/Get-Elevation-Graph-Common-Paths-Summaries.html), [Find Elevation Graph Bases](functors/Find-Elevation-Graph-Bases.html), [Find Elevation Graph Paths](functors/Find-Elevation-Graph-Paths.html), [Find Nearest 2D Points From Spatial Index](functors/Find-Nearest-2d-Points-From-Spatial-Index.html) and [Extract Map Values](functors/Extract-Map-Values.html) are faster when they run with multiple tasks. Each task adds its rows to the result tables at once, in key order, instead of one row at a time.
 
 ### Categories
 
