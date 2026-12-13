@@ -33,7 +33,7 @@ None.
 
 ## Notes
 
-None.
+The table is built from the bounds of the regions, without creating their masks, also when the region manager creates the masks on demand. See the notes of [Region Manager](Region-Manager.html#notes).
 
 ## Internal Name
 
