@@ -110,6 +110,11 @@ None of these changes affect results.
 - **Region masks created on demand** - [Region Manager](functors/Region-Manager.html) and [For Each Region](functors/For-Each-Region.html) no longer create the masks of all regions in advance when the region map has more than 100,000 regions, or when the bounds of the regions, including the border, add up to more cells than the region map has. The mask of a region is created when a functor uses it, such as [Regionalize Map](functors/Regionalize-Map.html), [Get Region Info](functors/Get-Region-Info.html) or [Merge Regional Maps](functors/Merge-Regional-Maps.html), and is not kept. Region maps with millions of regions, such as maps that identify each patch, no longer spend hours and large amounts of memory creating the masks of every region before the regions are used. In these cases, the region manager keeps the region map while it exists, and the mask of a region is created again each time a functor uses it, so a model that regionalizes several maps for each region creates it several times. With fewer regions whose bounds do not overlap that much, the masks are still created in advance. See the notes of [Region Manager](functors/Region-Manager.html#notes).[^900-devel-3]
 - **Get All Regions Info** - [Get All Regions Info](functors/Get-All-Regions-Info.html) calculates the bounds of the regions without creating their masks, using multiple tasks, and adds the rows to the table in key order, in batches.[^900-devel-3]
 
+### Elevation graphs
+
+- **Creating elevation graphs** - [Create Elevation Graph](functors/Create-Elevation-Graph.html) creates the nodes of the graph using multiple tasks, reading the properties of each patch directly from Properties instead of searching the table for each patch. The nodes are stored together in memory, so the functors that visit every node of an elevation graph, such as [Get Elevation Graph Info](functors/Get-Elevation-Graph-Info.html), start each task directly at its part of the graph.[^900-devel-3]
+- **Filtering elevation graphs** - [Filter Elevation Graph](functors/Filter-Elevation-Graph.html) transfers the parent and child nodes of the removed patches to the kept patches and calculates their combined areas using multiple tasks. A removed patch reached through several paths is visited only once for each kept patch. The kept patches are found by visiting the keys of Filtered Patches instead of searching it for each patch of the graph. When every patch of the graph is kept, the graph is returned as it is, without being copied. The functor now reports its progress.[^900-devel-3]
+
 ---
 
 ## 3. Changes
@@ -120,6 +125,7 @@ None of these changes affect results.
 - **Workers reported by agents** - an agent started with the `-processors` option reports that number of workers to the coordinator as `numCpus`, the value read by the Requirement Expression of [Run Remotely](functors/Run-Remotely.html). Before, it reported the number of processor cores detected on its machine, even when it ran jobs with a different number of workers. See [Choosing Agents with Requirements](Remote-Execution.html#choosing-agents-with-requirements).
 - The expression editor opens showing the beginning of the expression.
 - **Removing key columns** - removing a key column from a table now fails and leaves the table unchanged when the remaining key columns would contain duplicated keys. Before, the rows with duplicated keys were kept in the table but could no longer be found by their keys.
+- **Nodes of elevation graphs** - [Create Elevation Graph](functors/Create-Elevation-Graph.html) creates a node for every patch listed in Properties. A patch without neighbors in Neighborhood Table becomes a node without parent or child nodes, so it is both a top and a base. Before, only the patches listed in Neighborhood Table became nodes. Patch ids in Properties that are not whole numbers are now reported as errors.[^900-devel-3]
 
 ---
 
