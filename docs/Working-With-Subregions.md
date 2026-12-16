@@ -37,9 +37,8 @@ landscapeMap := LoadCategoricalMap "c:/data/landscape.tif" .none .default 0;
 probabilitiesMap := LoadMap "c:/data/probabilities.tif";
 regionsMap := LoadCategoricalMap "c:/data/regions.tif" .none .default 0;
 
-RegionManager regionsMap 5 {{
-    // everything below is added here, one section at a time
-}};
+// The sections below add their functors to this block, one section at a time.
+RegionManager regionsMap 5 {{ }};
 ```
 
 ## Reading region metadata
@@ -84,18 +83,17 @@ RegionManager regionsMap 5 {{
 
 A region's ID is one of the regions map's own category values, so the cheapest way to visit every region is [For Each Category](functors/For-Each-Category.html) against that categorization directly — no table needs to be built and then queried for its keys first, the way looping over [Get All Regions Info](functors/Get-All-Regions-Info.html)'s output would require. [For Each Category](functors/For-Each-Category.html) takes a Categorization, but since [Categorical Map Type](types/Categorical-Map-Type.html) converts to [Categorization Type](types/Categorization-Type.html) automatically on any connection, the regions map itself can be passed straight in — there's no need for an explicit extraction step like [Get Map Categories](functors/Get-Map-Categories.html) first.
 
-As with [For Each](functors/For-Each.html), [For Each Category](functors/For-Each-Category.html)'s current-step output isn't named `regionId`, so [Region](functors/Region.html) is still nested inside to re-expose it under the right name — [Regionalize Map](functors/Regionalize-Map.html) and the rest of this page's functors auto-bind to a port by that exact name. `step` itself is an internal output, not an ordinary variable, so it can't be passed as a bare argument directly — it has to be aliased to a variable with `=` first, the same way [Region Manager](functors/Region-Manager.html)'s own confirmed example aliases `regionManager` to `manager` before using it.
+As with [For Each](functors/For-Each.html), [For Each Category](functors/For-Each-Category.html)'s current-step output isn't named `regionId`, so [Region](functors/Region.html) is still nested inside to re-expose it under the right name — [Regionalize Map](functors/Regionalize-Map.html) and the rest of this page's functors auto-bind to a port by that exact name. The current step is read with [Step](functors/Step.html), whose `step` input auto-binds to the innermost loop: `regionId := Step;` gives it a name. Unlike an alias of the loop's internal output, such as `regionId = step;`, this name is kept when the script is saved in the graphical interface, so the script stays easy to edit.
 
 [For Each Region](functors/For-Each-Region.html) bundles "define regions" and "loop over them" into one container, but it has its own required `regions` input and creates its own region manager internally, rather than sharing one from an enclosing [Region Manager](functors/Region-Manager.html). That works fine when the loop is the entire task. It doesn't work here, because this page's example needs the \*same\* region manager instance still available after the loop, for the merge — and [For Each Region](functors/For-Each-Region.html) can't provide that, since its manager stops existing once its own block ends.
 
 ```
 RegionManager regionsMap 5 {{
     _ := ForEachCategory regionsMap {{
-        regionId = step;
+        regionId := Step;
 
-        Region regionId {{
-            // regionManager auto-binds from the enclosing RegionManager.
-        }};
+        // regionManager auto-binds from the enclosing RegionManager.
+        Region regionId {{ }};
     }};
 }};
 ```
@@ -211,7 +209,7 @@ paramsByRegion := LoadTable "c:/data/params_by_region.csv";
 
 RegionManager regionsMap 5 {{
     sequenceOut := ForEachCategory regionsMap {{
-        regionId = step;
+        regionId := Step;
 
         regionChanges := GetTableFromKey changesByRegion regionId;
         regionParams := GetTableFromKey paramsByRegion regionId;
@@ -266,7 +264,7 @@ emptyRegionAreas := Table [
 
 RegionManager regionsMap 5 {{
     _ := ForEachCategory regionsMap {{
-        regionId = step;
+        regionId := Step;
 
         accumulatedAreas := MuxTable emptyRegionAreas nextAccumulatedAreas;
 
@@ -290,4 +288,192 @@ RegionManager regionsMap 5 {{
 Unlike the map-merging example earlier on this page, no [Group](functors/Group.html)/`sequenceOutput` workaround is needed to order the save correctly — `nextAccumulatedAreas` is an ordinary data value with a real dependency chain running back through every iteration, so the engine already knows to wait.
 
 This loop runs one region strictly after another, not in parallel. Each iteration's `accumulatedAreas` is fed directly by the previous iteration's `nextAccumulatedAreas`, so the next region can't start until the current one has finished and been folded into the running table — even though, taken alone, no region's area calculation actually depends on any other region's.
+
+## Processing windows without a Region Manager
+
+[Load Map](functors/Load-Map.html) and [Load Categorical Map](functors/Load-Categorical-Map.html) accept a crop window, given by two opposite corners in the map's projection units, and load only the cells inside it. [Crop Map To Extents](functors/Crop-Map-To-Extents.html) applies the same kind of window to a map that's already in the model. Looping over a table of windows gives region-like processing without a Region Manager: each iteration works on one rectangle of the map, and only that rectangle is read from the file. This covers the case where the map is too large to process as one raster.
+
+Windows differ from regions in a few ways:
+
+- **A window is a rectangle.** There's no region mask: every cell inside the rectangle belongs to the window. Cells shared by overlapping windows are processed once per window.
+- **There's no `borderCells`.** To give a windowed calculation real context past the edge, enlarge the window by the number of cells needed times the cell size. Every corner must stay inside the map's extent, otherwise the load or the crop fails.
+- **The window always holds whole cells.** A corner that falls inside a cell is moved outward to that cell's edge.
+- **There's no merge functor.** Each window's result is saved to its own file or folded into a table, as in the examples below. Windows can still be joined with a calculator, at a high cost; see [Merging windows with Calculate Map](#merging-windows-with-calculate-map).
+
+Use the window of [Load Map](functors/Load-Map.html) or [Load Categorical Map](functors/Load-Categorical-Map.html) when the map comes from a file: only the cells inside the window are read, also from URLs, archives and STACIT queries. Use [Crop Map To Extents](functors/Crop-Map-To-Extents.html) for a map produced inside the model, where there's no file to read from.
+
+### Defining the windows
+
+A table with one row per window, keyed by an id, holds the corners. The column names below are the ones [Get All Regions Info](functors/Get-All-Regions-Info.html) uses, so the same loop also works with windows taken from a regions map:
+
+```
+windows := Table [
+    "RegionId*", "RegionTopYCoordinate", "RegionLeftXCoordinate", "RegionBottomYCoordinate", "RegionRightXCoordinate",
+    1, 8369000, 586000, 8357000, 601000,
+    2, 8369000, 601000, 8357000, 616000,
+    3, 8357000, 586000, 8345000, 601000,
+    4, 8357000, 601000, 8345000, 616000
+];
+```
+
+[Get All Regions Info](functors/Get-All-Regions-Info.html) returns the bounding box of every region in this same shape, plus `RegionLines` and `RegionColumns`, which the loop doesn't read. The boxes are the outer edges of each region's cells and don't include `borderCells`. To use them, place the loop inside the same [Region Manager](functors/Region-Manager.html) block, after `regionsInfo`, and iterate over `regionsInfo` instead of `windows`:
+
+```
+regionsMap := LoadCategoricalMap "c:/data/regions.tif" .none .default 0;
+
+RegionManager regionsMap {{
+    regionsInfo := GetAllRegionsInfo;
+}};
+```
+
+### Loading each window from a file
+
+Each iteration reads the window's corners with [Get Table Value](functors/Get-Table-Value.html), loads only that window of the landscape, saves it as a separate file and adds its class areas to a table keyed by window id. The accumulation follows the same [Mux Table](functors/Mux-Table.html) pattern as [Computing per-class areas within each region](#computing-per-class-areas-within-each-region):
+
+```
+windows := Table [
+    "RegionId*", "RegionTopYCoordinate", "RegionLeftXCoordinate", "RegionBottomYCoordinate", "RegionRightXCoordinate",
+    1, 8369000, 586000, 8357000, 601000,
+    2, 8369000, 601000, 8357000, 616000,
+    3, 8357000, 586000, 8345000, 601000,
+    4, 8357000, 601000, 8345000, 616000
+];
+
+windowIds := GetTableKeys windows;
+
+emptyWindowAreas := Table [
+    "RegionId*#real", "Category*#real", "Area_In_Cells#real", "Area_In_Hectares#real", "Area_In_Square_Meters#real"
+];
+
+_ := ForEach windowIds {{
+    windowId := Step;
+
+    topY := GetTableValue windows windowId "RegionTopYCoordinate";
+    leftX := GetTableValue windows windowId "RegionLeftXCoordinate";
+    bottomY := GetTableValue windows windowId "RegionBottomYCoordinate";
+    rightX := GetTableValue windows windowId "RegionRightXCoordinate";
+
+    // Only the cells inside the window are read from the file.
+    windowLandscape := LoadCategoricalMap "c:/data/landscape.tif" .none .default 0 leftX topY rightX bottomY;
+
+    // One file per window, numbered by the window id.
+    SaveMap { map = windowLandscape, filename = "c:/data/landscape_window.tif", step = windowId };
+
+    accumulatedAreas := MuxTable emptyWindowAreas nextAccumulatedAreas;
+    windowAreas := CalcAreas windowLandscape;
+    nextAccumulatedAreas := SetTableByKey accumulatedAreas windowId windowAreas;
+}};
+
+allWindowAreas := Table nextAccumulatedAreas;
+SaveTable allWindowAreas "c:/data/area_by_window.csv";
+```
+
+The table values returned by [Get Table Value](functors/Get-Table-Value.html) hold Reals, so they convert to the window coordinate ports automatically. The four windows tile the map without overlapping, so the table counts every cell once.
+
+### Cropping a map computed in the model
+
+A map produced inside the model has no file to load a window from, so it's cropped with [Crop Map To Extents](functors/Crop-Map-To-Extents.html) instead. Here the distance to forest (class 2) is computed over the whole landscape, because the distance near a window's edge depends on forest outside the window, and only then split into windows. `windows` and `windowIds` are the same as in the previous example:
+
+```
+landscapeMap := LoadCategoricalMap "c:/data/landscape.tif" .none .default 0;
+forestDistance := CalcDistanceMap landscapeMap [ 2 ];
+
+_ := ForEach windowIds {{
+    windowId := Step;
+
+    topY := GetTableValue windows windowId "RegionTopYCoordinate";
+    leftX := GetTableValue windows windowId "RegionLeftXCoordinate";
+    bottomY := GetTableValue windows windowId "RegionBottomYCoordinate";
+    rightX := GetTableValue windows windowId "RegionRightXCoordinate";
+
+    windowDistance := CropMapToExtents forestDistance leftX topY rightX bottomY;
+    SaveMap { map = windowDistance, filename = "c:/data/forest_distance_window.tif", step = windowId };
+}};
+```
+
+### Merging windows with Calculate Map
+
+There's no functor that merges windows, but [Calculate Map](functors/Calculate-Map.html) and [Calculate Categorical Map](functors/Calculate-Categorical-Map.html) can combine them. When the inputs have different extents, the calculator works on [virtual versions](Image-Virtualization.html) of them that share one extent: the bounding box covering all inputs. In each virtual map, cells outside the original map's extent are null, so an expression that takes the non-null input in each cell joins the windows into one map.
+
+This merge is slow. The calculator scans every cell of the virtual extent, which is the whole box covering the inputs, even though each window fills only part of it. The *Raster map virtualization* option must also allow it: *Limited* reports an error when the virtual maps are very large compared to the inputs, and *Not Allowed* reports an error whenever virtualization is needed. See [Controlling Virtualization](Image-Virtualization.html#controlling-virtualization).
+
+**Merging inside the loop.** [Mux Categorical Map](functors/Mux-Categorical-Map.html) carries the merged map across iterations, and each iteration adds the current window to it. Every iteration scans the box covering the windows merged so far, so merging N windows costs up to N scans of the whole map:
+
+```
+windows := Table [
+    "RegionId*", "RegionTopYCoordinate", "RegionLeftXCoordinate", "RegionBottomYCoordinate", "RegionRightXCoordinate",
+    1, 8369000, 586000, 8357000, 601000,
+    2, 8369000, 601000, 8357000, 616000,
+    3, 8357000, 586000, 8345000, 601000,
+    4, 8357000, 601000, 8345000, 616000
+];
+
+windowIds := GetTableKeys windows;
+
+// First window, the same as row 1 of windows.
+firstLandscape := LoadCategoricalMap "c:/data/landscape.tif" .none .default 0 586000 8369000 601000 8357000;
+
+// Initial map of Mux Categorical Map: the first window, classified as in the
+// loop. Merging it again in the first iteration leaves it unchanged.
+firstForest := ## [ if #firstLandscape == 2 then 1 else 0 ] .int8 .default .auto .none;
+
+_ := ForEach windowIds {{
+    windowId := Step;
+
+    topY := GetTableValue windows windowId "RegionTopYCoordinate";
+    leftX := GetTableValue windows windowId "RegionLeftXCoordinate";
+    bottomY := GetTableValue windows windowId "RegionBottomYCoordinate";
+    rightX := GetTableValue windows windowId "RegionRightXCoordinate";
+
+    windowLandscape := LoadCategoricalMap "c:/data/landscape.tif" .none .default 0 leftX topY rightX bottomY;
+
+    // Marks forest (class 2) with 1 and the other classes with 0.
+    windowForest := ## [ if #windowLandscape == 2 then 1 else 0 ] .int8 .default .auto .none;
+    SaveMap { map = windowForest, filename = "c:/data/forest_window.tif", step = windowId };
+
+    mergedForest := MuxCategoricalMap firstForest nextMergedForest;
+
+    // Outside the window, windowForest is null and the merged value is kept.
+    nextMergedForest := ## [ if isNull(#windowForest) then #mergedForest else #windowForest ] .int8 .default .auto .none;
+}};
+
+allForest := CategoricalMap nextMergedForest;
+SaveMap allForest "c:/data/forest_merged.tif";
+```
+
+**Merging after the loop.** Loading the saved windows and combining them in a single calculator scans the whole box only once. Each window is a separate input, though, so the expression is written for a fixed number of windows. The loop is the previous one without the merge. The loads read files the loop writes, which is not a data dependency, so a [Group](functors/Group.html) waits for the loop's `sequenceOutput`, as in [Merging regions back into one map](#merging-regions-back-into-one-map):
+
+```
+windowsSaved := ForEach windowIds {{
+    windowId := Step;
+
+    topY := GetTableValue windows windowId "RegionTopYCoordinate";
+    leftX := GetTableValue windows windowId "RegionLeftXCoordinate";
+    bottomY := GetTableValue windows windowId "RegionBottomYCoordinate";
+    rightX := GetTableValue windows windowId "RegionRightXCoordinate";
+
+    windowLandscape := LoadCategoricalMap "c:/data/landscape.tif" .none .default 0 leftX topY rightX bottomY;
+
+    // Marks forest (class 2) with 1 and the other classes with 0.
+    windowForest := ## [ if #windowLandscape == 2 then 1 else 0 ] .int8 .default .auto .none;
+    SaveMap { map = windowForest, filename = "c:/data/forest_window.tif", step = windowId };
+}};
+
+_ := Group windowsSaved {{
+    // Window 1, read with the same suffix SaveMap added to the file name.
+    forest1 := LoadCategoricalMap { filename = "c:/data/forest_window.tif", suffixDigits = 2, step = 1 };
+    forest2 := LoadCategoricalMap { filename = "c:/data/forest_window.tif", suffixDigits = 2, step = 2 };
+    forest3 := LoadCategoricalMap { filename = "c:/data/forest_window.tif", suffixDigits = 2, step = 3 };
+    forest4 := LoadCategoricalMap { filename = "c:/data/forest_window.tif", suffixDigits = 2, step = 4 };
+
+    allForest := ## [
+        if not isNull(#forest1) then #forest1
+        else if not isNull(#forest2) then #forest2
+        else if not isNull(#forest3) then #forest3
+        else #forest4
+    ] .int8 .default .auto .none;
+
+    SaveMap allForest "c:/data/forest_merged.tif";
+}};
+```
 {% endraw %}
