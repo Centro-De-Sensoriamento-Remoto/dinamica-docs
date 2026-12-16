@@ -514,7 +514,7 @@ finalResults := Table nextAccumulated;
 When the transformation is this simple — one output row per input row, computed independently — the calculator shorthand already covered in [Lookup Table Operators](Calculate-Functors.html#5-lookup-table-operators) produces the same result without a loop, a mux, or the sequential cost that comes with one:
 
 ```
-doubledResults := % [ %sourceLookup[line] * 2 ] "CityId" "DoubledPopulation" sourceLookup;
+doubledResults := % [ column * 2 ] "CityId" "DoubledPopulation" sourceLookup;
 ```
 
 One difference in shape: the loop accumulates into a Table, since `emptyResults` was declared as one, while `%` always returns a Lookup Table. Where the Table form is the one wanted, a `Table` carrier converts it — `asTable := Table doubledResults` — one Real key and one Real value fitting both types equally well.

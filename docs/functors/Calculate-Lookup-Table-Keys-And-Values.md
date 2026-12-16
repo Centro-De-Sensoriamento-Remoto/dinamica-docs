@@ -56,6 +56,8 @@ Both expressions are evaluated once per row of the base lookup table. Two keywor
 - line — the key of the current row
 - column — the value already associated with that key in the base lookup table
 
+> **Note:** To read the current row's value from the base lookup table, use `column` instead of looking it up again with `t1[line]` (or `%someTable[line]` in the abbreviated syntax). `column` is read directly from the row being iterated, while `t1[line]` searches the table for the key on every row, which slows down the calculation on large tables. In the abbreviated syntax, a base lookup table that is no longer named in either expression must be given through Base Lookup Table.
+
 If the key expression produces a key that already exists in the output table, the newly computed value replaces the existing one.
 
 ### Available expression features

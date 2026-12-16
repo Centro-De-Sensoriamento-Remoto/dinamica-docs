@@ -168,6 +168,8 @@ When the base lookup table argument is `.none`, the row set is not a union of al
 
 Within the expression, **`line` refers to the key of the current row** being iterated, not a spatial row index, and **`column` refers to the value already associated with that key** in the base lookup table — the row's own existing value, available without looking it up explicitly. This allows the expression to read the row's current value directly via `column`, and to look up related values from *other* connected tables using the current row's key: for example, `t1[line]` retrieves the value in table `t1` whose key matches the row currently being computed.
 
+> **Note:** When the table being read is the base lookup table itself, use `column` instead of `t1[line]` (or `%someTable[line]`). `column` is read directly from the row being iterated, while `t1[line]` searches the table for the key on every row, which slows down the calculation on large tables. In the abbreviated syntax, a base lookup table that is no longer named in the expression must be given through the Base Lookup Table port.
+
 ### Available expression features
 
 **Available:** arithmetic and logical operators (sections [1](#1-general-operators) and [2](#2-general-functions)), scalar references (`vX`), lookup table queries (`tX[...]`) in all single-key and multi-column forms ([section 5](#5-lookup-table-operators), [section 6](#6-multi-column-table-operators)), `line` (as the current row key), and `column` (as the current row's value in the base lookup table).
@@ -1093,10 +1095,10 @@ hilltops := CalculateLookupTableValues [
     NumberValue minimumSlopeAngle 2;
 }};
 
-// Shorthand — transform values using a calibration lookup table, iterating base table keys
+// Shorthand — compare each value of the base table with the value stored under the same key in another table
 dominantTops := % [
-    if %dominanceLookup[line] = line then 1 else null
-] "Top_Id" "Is_Dominant" dominanceLookup;
+    if column >= %minimumHeights[line] then 1 else null
+] "Top_Id" "Is_Dominant" topHeights;
 ```
 
 ## CalculateLookupTableKeysAndValues (`%%`)
@@ -1308,15 +1310,15 @@ if t1[line] >= v1 and t2[line] >= v2 then 1 else null
 ### Apply a multiplicative scaling factor to existing table values
 
 ```
-t1[line] * v1
+column * v1
 ```
 
-Scales every value in table `t1` by a constant `v1`, producing a new lookup table with the same keys.
+Scales every value in the base lookup table by a constant `v1`, producing a new lookup table with the same keys.
 
 ### Identify rows where a key equals its own value
 
 ```
-if t1[line] = line then 1 else null
+if column = line then 1 else null
 ```
 
 Returns 1 for rows where the value stored under that key equals the key itself.
@@ -1352,10 +1354,10 @@ For each row in the base lookup table, the key is drawn from the `"Point_Id"` co
 line * 10
 
 // Value expression
-t1[line] / v1
+column / v1
 ```
 
-`t1` = base lookup table being iterated; `v1` = scaling divisor. Multiplies each key by 10 and divides the corresponding value by `v1`.
+`v1` = scaling divisor. Multiplies each key of the base lookup table by 10 and divides the corresponding value by `v1`.
 
 ---
 

@@ -57,6 +57,8 @@ The expression is evaluated once per row of the base lookup table. Two keywords 
 
 This allows the expression to read the row's existing value directly via column, and to look up related values from other connected tables using the current row's key — for example, `t1[line]` retrieves the value from table `t1` whose key matches the current row.
 
+> **Note:** To read the current row's value from the base lookup table, use `column` instead of looking it up again with `t1[line]` (or `%someTable[line]` in the abbreviated syntax). `column` is read directly from the row being iterated, while `t1[line]` searches the table for the key on every row, which slows down the calculation on large tables. In the abbreviated syntax, a base lookup table that is no longer named in the expression must be given through Base Lookup Table, for example `% [ column * 2 ] "CityId" "DoubledPopulation" sourceLookup`.
+
 ### Available expression features
 
 Image operators (`iX`), neighbourhood functions, neighbourhood indexing, and convolution are not available — there is no spatial grid. Available features are arithmetic and logical operators, scalar references (`vX`), table and lookup table queries (`tX[...]`) in all single-key and multi-column forms, and the line and column row-context keywords. See [The Expression Language](../Calculate-Functors.html#the-expression-language) for the complete reference, or [Image Expression Type](../types/Image-Expression-Type.html) for the navigable operator index.

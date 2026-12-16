@@ -529,20 +529,20 @@ A common situation where this matters: if you connect a map or lookup table pure
 
 ### The two lookup-table calculators
 
-`CalculateLookupTableValues` (`%`) computes only the **values** of a lookup table; the keys are taken from a base table supplied as an argument. The example below marks each row whose key equals its own value:
+`CalculateLookupTableValues` (`%`) computes only the **values** of a lookup table; the keys are taken from a base table supplied as an argument. The example below marks each top whose height, read from the base table with `column`, reaches the minimum height stored under the same key in a second table:
 
 ```
 // Shorthand
 dominantTops := % [
-    if %dominanceLookup[line] = line then 1 else null
-] "Top_Id" "Is_Dominant" dominanceLookup;
+    if column >= %minimumHeights[line] then 1 else null
+] "Top_Id" "Is_Dominant" topHeights;
 
 // Verbose equivalent
 dominantTops := CalculateLookupTableValues [
-    if t1[line] = line then 1 else null
-] "Top_Id" "Is_Dominant" dominanceLookup {{
+    if column >= t1[line] then 1 else null
+] "Top_Id" "Is_Dominant" topHeights {{
     // t1
-    NumberTable dominanceLookup 1;
+    NumberTable minimumHeights 1;
 }};
 ```
 
