@@ -84,6 +84,7 @@ None of these changes affect results.
 - **Extracting attributes of sparse maps** - [Extract Map Attributes](functors/Extract-Map-Attributes.html) visits only the non-null cells of sparse maps, such as maps loaded with the storage mode `.loadAsSparse`, when calculating the dynamic and statistical attributes.
 - **Extracting categorical attributes with sparse category maps** - when the category map of [Extract Categorical Map Attributes](functors/Extract-Categorical-Map-Attributes.html) is a sparse map, such as a map loaded with the storage mode `.loadAsSparse`, only its non-null cells are visited, since the cells whose category is null are ignored.
 - **Extracting categorical attributes with many categories** - [Extract Categorical Map Attributes](functors/Extract-Categorical-Map-Attributes.html) is much faster when the category map has many categories. The dynamic and statistical attributes are calculated in a single pass over the map, the attributes of each category are kept together, and the rows of the result are added to the table in key order instead of being built as sub-tables and merged. With 4 million categories, it runs more than 6 times faster.
+- **Extracting categorical attributes in parallel** - [Extract Categorical Map Attributes](functors/Extract-Categorical-Map-Attributes.html) splits the categories among the tasks to merge the attributes found in each part of the map, calculate the statistical attributes, sort the categories, collect the values of the attributes and release them. Before, these steps ran on a single task. When the statistical attributes are not extracted, each category uses less than a third of the memory it used before, which reduces the memory needed by maps with many categories.[^900-devel-3]
 - **Saving maps** - [Save Map](functors/Save-Map.html) writes the cells to the file in blocks of lines instead of one line at a time, in every format except ASCII (`.asc`). Maps kept in memory are written directly from their cells, without an intermediate copy. Sparse maps are written by visiting only their non-null cells, instead of looking up each cell of the map. GeoTIFF (`.tif`) maps with a single layer are written to the file one whole strip at a time, without an intermediate copy.
 - **Compressing GeoTIFF maps** - compressed GeoTIFF (`.tif`) maps are saved in strips of up to 256 Kbytes per layer instead of the default strips of GDAL, which usually hold a single line, so the cells are compressed faster. The cells are compressed in parallel only by the workers that are idle when the map is saved. When all workers are busy, the task that saves the map compresses the cells by itself, so saving maps no longer slows down the other tasks of the execution.[^900-devel-3]
 
@@ -160,6 +161,10 @@ None of these changes affect results.
 - Fixed removing a key column from a table with sub-tables that had not been merged yet, which could fail or leave the table invalid.
 - Fixed [Set Table By Key](functors/Set-Table-By-Key.html) replacing a sub-table while other sub-tables with related keys had not been merged into the table yet. It could keep rows that should have been replaced or fail because of duplicated keys.
 - Fixed [Get Table From Key](functors/Get-Table-From-Key.html), which did not find the rows of a sub-table inserted under fewer keys that had not been merged into the table yet.
+
+### Extracting attributes
+
+- Fixed [Extract Categorical Map Attributes](functors/Extract-Categorical-Map-Attributes.html) with maps of more than one layer. The layers are processed at the same time, and they could update the attributes of the same category simultaneously, producing wrong attributes or a failure.[^900-devel-3]
 
 ### Categories
 
