@@ -55,6 +55,8 @@ Categorization information present in the input map is not preserved by the repr
 
 Only the GeoTiff (.tif) and HFA (.img) formats support Use Compression; it is ignored for other formats.
 
+Compressed GeoTiff maps are saved with DEFLATE. Other GDAL creation options, such as `NUM_THREADS`, `ZLEVEL` or `PREDICTOR`, can be given in Additional GDAL Warp Arguments and Additional GDAL Translate Arguments, for example `-co "NUM_THREADS=ALL_CPUS"`.
+
 Unlike most functors, this functor cannot be connected directly to a map produced by another functor while it is still in memory — that map must first be saved to disk with [Save Map](Save-Map.html) — because the underlying GDAL utility can only operate on maps already written to a file. Re-arranging an in-memory map into the form GDAL's API expects would heavily impact execution performance and the amount of memory required, which is why this restriction is not worked around internally.
 
 ## Internal Name
