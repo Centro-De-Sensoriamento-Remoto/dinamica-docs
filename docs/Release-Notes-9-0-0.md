@@ -163,7 +163,7 @@ None of these changes affect results.
 - Fixed removing a key column from a table with sub-tables that had not been merged yet, which could fail or leave the table invalid.
 - Fixed [Set Table By Key](functors/Set-Table-By-Key.html) replacing a sub-table while other sub-tables with related keys had not been merged into the table yet. It could keep rows that should have been replaced or fail because of duplicated keys.
 - Fixed [Get Table From Key](functors/Get-Table-From-Key.html), which did not find the rows of a sub-table inserted under fewer keys that had not been merged into the table yet.
-- Fixed a crash when reading a CSV table or lookup table larger than 2 GB that contains an error. The application crashed while building the error message, instead of reporting the error.[^900-devel-3]
+- Fixed a crash when reading a CSV lookup table larger than 2 GB that contains an error, as when such a file is dropped onto a model. The application crashed while building the error message, instead of reporting the error.[^900-devel-3]
 
 ### Extracting attributes
 
