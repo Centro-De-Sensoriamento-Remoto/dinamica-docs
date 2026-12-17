@@ -155,6 +155,10 @@ None of these changes affect results.
 - **Resizing** - port descriptions and messages are no longer displayed with wrong line breaks or cut off after resizing or scrolling the window, and the editors no longer flicker while the window is resized.
 - **Resource utilization** - the maps, tables and lookup tables received through functors such as Number Map and Number Table are listed as used by the functor that contains them until it ends, also while the calculation runs. Before, they were not listed after the container received them. This applies to every functor that contains such functors, such as the calculators, Calculate Python Expression, Calculate R Expression, the select functors and the Weights of Evidence functors. The maps and tables that these functors create are listed as used by them from the moment they are created, instead of by the last functor they contain, and a map that Calculate Map or Calculate Categorical Map updates in place is listed as its result from the moment it is chosen. The same applies to the Resources tab of DinamicaConsole.
 
+### Maps kept on disk
+
+- Maps kept on disk and read on demand, as with the storage mode Prefer Disk, no longer expose the invalid values (NaN and infinite) of real map files. These cells are read as null cells, as in maps loaded in memory. Before, the functors that read the cells in blocks, such as [Save Map](functors/Save-Map.html) and the calculators that run on accelerator devices, received the invalid values. The cells written in blocks to these maps also have their invalid values replaced by the null value.[^900-devel-3]
+
 ### Tables
 
 - Fixed [Get Table From Key](functors/Get-Table-From-Key.html), which compared only the last of the given keys. Given the keys `[1, 5]`, it also returned the rows whose keys start with `[2, 5]`.
