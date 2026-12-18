@@ -1,6 +1,6 @@
 ---
 title: "Base Table Type"
-nav_order: 26
+nav_order: 27
 parent: "Type System"
 grand_parent: "Core Concepts"
 ---

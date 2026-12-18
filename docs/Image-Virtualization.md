@@ -66,9 +66,16 @@ It is also worth noting that certain maps should not be mixed with other maps of
 
 ![](image/imagevirtualization14.png)
 
+## Shapes
+
+Shapes, the vector features loaded by [Load Shape](functors/Load-Shape.html) and connected to the map calculators through [Number Shape](functors/Number-Shape.html), do not take part in the virtualization. They do not contribute to the extent, the resolution or the rotation computed for the maps, and are rasterized directly in the virtual grid of the maps, so their cells are not replicated. When the projection of a shape differs from the projection of the maps, the shape is reprojected to it. Maps are never reprojected: their projections must match.[^900]
+
 ---
 
 ## See Also
 
 - [Useful Tips for Using the Graphical Interface - Virtualization](gui/Options-And-Performance.html#virtualization)
+
+[^900]: Available in Dinamica EGO 9.0.0 and later versions. Version 9.0.0 is currently under development, and details may change before release.
+
 {% endraw %}

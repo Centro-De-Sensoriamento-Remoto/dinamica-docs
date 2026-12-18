@@ -451,7 +451,7 @@ Each of these functors can be written in two syntactic forms: the **verbose form
 
 ### Verbose form
 
-In the verbose form, data is connected through **hook** functors — [Number Map](functors/Number-Map.html), [Number Table](functors/Number-Table.html), and [Number Value](functors/Number-Value.html) — which supply maps, tables, and scalar values to the expression respectively. Each hook is assigned a number, and the expression references it by a type-specific numbered prefix: `i1`, `i2`… for maps; `t1`, `t2`… for tables and lookup tables; `v1`, `v2`… for values. Each type is numbered independently:
+In the verbose form, data is connected through **hook** functors — [Number Map](functors/Number-Map.html), [Number Table](functors/Number-Table.html), and [Number Value](functors/Number-Value.html) — which supply maps, tables, and scalar values to the expression respectively. Shapes, the vector features loaded by [Load Shape](functors/Load-Shape.html), are supplied by [Number Shape](functors/Number-Shape.html) and use the same `i1`, `i2`… identifiers as maps.[^900] Each hook is assigned a number, and the expression references it by a type-specific numbered prefix: `i1`, `i2`… for maps; `t1`, `t2`… for tables and lookup tables; `v1`, `v2`… for values. Each type is numbered independently:
 
 ```
 proximityMap := CalculateCategoricalMap {
@@ -494,6 +494,7 @@ In the abbreviated syntax, the hook block is omitted entirely. The expression re
 | Type | Sigil | Named form | Verbose equivalent |
 | --- | --- | --- | --- |
 | map | `#` | `#regions` | `i1`, `i2`, … |
+| shape[^900] | `#` | `#municipalities` | `i1`, `i2`, … |
 | table or lookup table | `%` | `%regionCounts` | `t1`, `t2`, … |
 | value | `$` | `$radius` | `v1`, `v2`, … |
 
@@ -513,7 +514,7 @@ hilltops := % [
 ] "Top_Id" "Is_Hilltop" .none;
 ```
 
-The operands are named directly and the hook block disappears entirely. A lookup by key is written `%table[key]`; `?` tests whether a key is present, as in `%regionCounts[?#regions]`.
+The operands are named directly and the hook block disappears entirely. When the script is read, a `#name` operand creates a [Number Shape](functors/Number-Shape.html) if the variable holds a shape and a [Number Map](functors/Number-Map.html) otherwise.[^900] A lookup by key is written `%table[key]`; `?` tests whether a key is present, as in `%regionCounts[?#regions]`.
 
 ### Conversion between forms
 
@@ -1021,5 +1022,7 @@ When the GUI saves a script or generates an EGO Script fragment, a set of option
 | **Preferred number of columns before wrapping comments** | The line width at which the generator wraps long comment text. |
 
 [^8150]: Available in Dinamica EGO 8.15.0 and later versions. Version 8.15.0 is a development version, superseded by development version 9.0.0. Details may change before release.
+
+[^900]: Available in Dinamica EGO 9.0.0 and later versions. Version 9.0.0 is currently under development, and details may change before release.
 
 {% endraw %}

@@ -57,9 +57,14 @@ Only the GeoTiff (.tif) and HFA (.img) formats support Use Compression; it is ig
 
 Compressed GeoTiff maps are saved with DEFLATE. Other GDAL creation options, such as `NUM_THREADS`, `ZLEVEL` or `PREDICTOR`, can be given in Additional GDAL Rasterize Arguments, for example `-co "NUM_THREADS=ALL_CPUS"`.
 
+To use the features directly in a map calculation, without saving a rasterized map, see [Load Shape](Load-Shape.html), which produces the same cells in the grid of the calculation.[^900]
+
 Unlike most functors, this functor cannot be connected directly to a map produced by another functor while it is still in memory — that map must first be saved to disk with [Save Map](Save-Map.html) — because the underlying GDAL utility can only operate on maps already written to a file. Re-arranging an in-memory map into the form GDAL's API expects would heavily impact execution performance and the amount of memory required, which is why this restriction is not worked around internally.
 
 ## Internal Name
 
 RasterizeShape
+
+[^900]: Available in Dinamica EGO 9.0.0 and later versions. Version 9.0.0 is currently under development, and details may change before release.
+
 {% endraw %}

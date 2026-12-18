@@ -1,6 +1,6 @@
 ---
 title: "Tuple Type"
-nav_order: 31
+nav_order: 32
 parent: "Type System"
 grand_parent: "Core Concepts"
 ---

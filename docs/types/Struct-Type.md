@@ -1,6 +1,6 @@
 ---
 title: "Struct Type"
-nav_order: 50
+nav_order: 52
 parent: "Type System"
 grand_parent: "Core Concepts"
 ---

@@ -1,6 +1,6 @@
 ---
 title: "Weights Type"
-nav_order: 43
+nav_order: 45
 parent: "Type System"
 grand_parent: "Core Concepts"
 ---

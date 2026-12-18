@@ -1,6 +1,6 @@
 ---
 title: "Table Manager Type"
-nav_order: 51
+nav_order: 53
 parent: "Type System"
 grand_parent: "Core Concepts"
 ---

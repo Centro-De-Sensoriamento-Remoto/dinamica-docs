@@ -12,6 +12,7 @@ has_children: true
 - [Load Compressed Kml](Load-Compressed-Kml.html)
 - [Load Lookup Table](Load-Lookup-Table.html)
 - [Load Map](Load-Map.html)
+- [Load Shape](Load-Shape.html) (9.0.0 and later, development)
 - [Load Table](Load-Table.html)
 - [Load Text File](Load-Text-File.html)
 - [Load Weights](Load-Weights.html)

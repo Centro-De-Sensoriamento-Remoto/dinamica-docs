@@ -1,6 +1,6 @@
 ---
 title: "Categorical Map Type"
-nav_order: 32
+nav_order: 33
 parent: "Type System"
 grand_parent: "Core Concepts"
 ---

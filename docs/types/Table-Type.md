@@ -1,6 +1,6 @@
 ---
 title: "Table Type"
-nav_order: 24
+nav_order: 25
 parent: "Type System"
 grand_parent: "Core Concepts"
 ---

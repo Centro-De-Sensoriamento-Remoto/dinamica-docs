@@ -1,6 +1,6 @@
 ---
 title: "Categorization Type"
-nav_order: 33
+nav_order: 34
 parent: "Type System"
 grand_parent: "Core Concepts"
 ---

@@ -1,6 +1,6 @@
 ---
 title: "Struct"
-nav_order: 71
+nav_order: 73
 parent: "Map Algebra Functors"
 grand_parent: "Functor List"
 ---

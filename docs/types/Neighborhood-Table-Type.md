@@ -1,6 +1,6 @@
 ---
 title: "Neighborhood Table Type"
-nav_order: 38
+nav_order: 40
 parent: "Type System"
 grand_parent: "Core Concepts"
 ---

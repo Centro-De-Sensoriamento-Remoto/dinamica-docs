@@ -1,6 +1,6 @@
 ---
 title: "Percent Matrix Type"
-nav_order: 39
+nav_order: 41
 parent: "Type System"
 grand_parent: "Core Concepts"
 ---

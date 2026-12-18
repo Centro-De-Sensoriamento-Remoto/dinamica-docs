@@ -1,6 +1,6 @@
 ---
 title: "String"
-nav_order: 70
+nav_order: 72
 parent: "Map Algebra Functors"
 grand_parent: "Functor List"
 ---

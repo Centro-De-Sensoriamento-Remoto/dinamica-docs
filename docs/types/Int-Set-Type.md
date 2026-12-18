@@ -1,6 +1,6 @@
 ---
 title: "Int Set Type"
-nav_order: 27
+nav_order: 28
 parent: "Type System"
 grand_parent: "Core Concepts"
 ---

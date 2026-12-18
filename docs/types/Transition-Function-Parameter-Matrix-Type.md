@@ -1,6 +1,6 @@
 ---
 title: "Transition Function Parameter Matrix Type"
-nav_order: 40
+nav_order: 42
 parent: "Type System"
 grand_parent: "Core Concepts"
 ---

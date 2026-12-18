@@ -38,9 +38,14 @@ This functor's banner shows "Map" followed by the value of Map Number.
 
 Reports a warning if Map Number is provided through a connection rather than as a constant.
 
+The numbers are shared with [Number Shape](Number-Shape.html): a number cannot be used by a Number Map and a Number Shape of the same calculator.[^900]
+
 Placing this functor inside a container it is not designed for reports a warning, since it has no effect there.
 
 ## Internal Name
 
 NumberMap
+
+[^900]: Available in Dinamica EGO 9.0.0 and later versions. Version 9.0.0 is currently under development, and details may change before release.
+
 {% endraw %}

@@ -74,6 +74,7 @@ has_children: true
 - [Number And Name Map](Number-And-Name-Map.html)
 - [Number Folder](Number-Folder.html)
 - [Number Map](Number-Map.html)
+- [Number Shape](Number-Shape.html) (9.0.0 and later, development)
 - [Number String](Number-String.html)
 - [Number Table](Number-Table.html)
 - [Number Value](Number-Value.html)
@@ -81,6 +82,7 @@ has_children: true
 - [Positive Integer Value](Positive-Integer-Value.html)
 - [Projection](Projection.html)
 - [Real Value](Real-Value.html)
+- [Shape Filename](Shape-Filename.html) (9.0.0 and later, development)
 - [String](String.html)
 - [Struct](Struct.html)
 {% endraw %}

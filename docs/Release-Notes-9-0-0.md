@@ -23,6 +23,14 @@ Changes compared to version [8.14.0](Release-Notes-8-14-0.html).
 - New functor [Extract Struct Map](functors/Extract-Struct-Map.html), which retrieves a map from a Struct by name.
 - **Creating hooks** - the graph action bar of Calculate Multiple Maps has the button that creates its Number Map, Number Table and Number Value functors, as in Calculate Map. A new Calculate Multiple Maps is created with a Number Map inside it.[^900-devel-3]
 
+### Shapes in map calculators
+
+- New functor [Load Shape](functors/Load-Shape.html), which loads vector features (a [Shape](types/Shape-Type.html)) from a shapefile or any other vector format supported by GDAL/OGR, such as GeoPackage and GeoJSON. Each feature gives its cells the value of a numeric attribute or a constant. Options define whether only the cell centers or all touched cells are covered and how the values of overlapping features are combined: last feature, sum, minimum or maximum. It accepts the same URLs, archives and Workdir locations as Load Map.[^900-devel-3]
+- New hook [Number Shape](functors/Number-Shape.html), which uses a shape as an image in Calculate Map, Calculate Categorical Map and Calculate Multiple Maps. The shape is identified by `i1`, `i2`… as the maps, and every image operator accepts it, including the neighborhood functions. It is rasterized on demand in the grid defined by the maps of the calculation, block by block, producing the same cells as [Rasterize Shape](functors/Rasterize-Shape.html) on that grid, without saving a map to disk. The shape does not contribute to the extent of the calculation, and a calculation must have at least one map. When its projection differs from the projection of the maps, the shape is reprojected, once for each projection.[^900-devel-3]
+- **Abbreviated syntax** - a shape is referenced as `#name`, as a map. Reading the script creates a Number Shape for the variables that hold shapes.[^900-devel-3]
+- New type [Shape Filename](types/Shape-Filename-Type.html), used by Load Shape, with its carrier functor [Shape Filename](functors/Shape-Filename.html). The graph action bar of the map calculators has the button that creates a Number Shape, and the numbers of new Number Map and Number Shape functors are assigned from the same sequence.[^900-devel-3]
+- Dropping a vector file on the sketch offers to create a Load Shape or a Shape Filename functor.[^900-devel-3]
+
 ### Map files
 
 - **Sparse GeoTIFF maps** - sparse maps saved as GeoTIFF (`.tif`) leave out of the file the blocks whose cells are all null, using the `SPARSE_OK` creation option of GDAL. The files are smaller, and the blocks left out are read as null cells by Dinamica EGO and by other software that reads GeoTIFF files with GDAL.

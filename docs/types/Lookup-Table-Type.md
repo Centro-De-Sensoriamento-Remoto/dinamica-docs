@@ -1,6 +1,6 @@
 ---
 title: "Lookup Table Type"
-nav_order: 25
+nav_order: 26
 parent: "Type System"
 grand_parent: "Core Concepts"
 ---
