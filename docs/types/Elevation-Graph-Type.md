@@ -1,6 +1,6 @@
 ---
 title: "Elevation Graph Type"
-nav_order: 39
+nav_order: 40
 parent: "Type System"
 grand_parent: "Core Concepts"
 ---

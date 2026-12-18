@@ -29,7 +29,10 @@ The storage options described on the [Map Type](Map-Type.html) page — in memor
 ## Automatic Conversions
 
 - **Converted from**: None.
-- **Converted to**: [Map Type](Map-Type.html) — this is **subtyping**: a Categorical Map is already, structurally, a Map, so no conversion logic runs; any port declared for Map Type accepts a Categorical Map directly. [Projection Type](Projection-Type.html) and [Categorization Type](Categorization-Type.html) — these are ordinary registered conversions.
+- **Converted to**: [Map Type](Map-Type.html) — this is **subtyping**: a Categorical Map is already, structurally, a Map, so no conversion logic runs; any port declared for Map Type accepts a Categorical Map directly. [Projection Type](Projection-Type.html), [Categorization Type](Categorization-Type.html) and [Categorical Map Or Shape Type](Categorical-Map-Or-Shape-Type.html)[^900] — these are ordinary registered conversions.
 
 See [Type System](../Type-System.html) for the complete conversion reference across all types.
+
+[^900]: Available in Dinamica EGO 9.0.0 and later versions. Version 9.0.0 is currently under development, and details may change before release.
+
 {% endraw %}

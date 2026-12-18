@@ -1,6 +1,6 @@
 ---
 title: "Region Manager Type"
-nav_order: 47
+nav_order: 48
 parent: "Type System"
 grand_parent: "Core Concepts"
 ---

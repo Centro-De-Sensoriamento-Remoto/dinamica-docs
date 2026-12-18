@@ -1,6 +1,6 @@
 ---
 title: "Change Matrix Type"
-nav_order: 38
+nav_order: 39
 parent: "Type System"
 grand_parent: "Core Concepts"
 ---

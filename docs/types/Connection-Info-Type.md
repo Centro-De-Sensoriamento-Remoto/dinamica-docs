@@ -1,6 +1,6 @@
 ---
 title: "Connection Info Type"
-nav_order: 48
+nav_order: 49
 parent: "Type System"
 grand_parent: "Core Concepts"
 ---

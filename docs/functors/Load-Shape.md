@@ -13,7 +13,7 @@ development: true
 
 ## Description
 
-Loads vector features (a shape) from a shapefile or any other vector format supported by the GDAL/OGR library, such as GeoPackage, GeoJSON or KML. The loaded shape is used as an image in [Calculate Map](Calculate-Map.html), [Calculate Categorical Map](Calculate-Categorical-Map.html) and [Calculate Multiple Maps](Calculate-Multiple-Maps.html), through [Number Shape](Number-Shape.html).
+Loads vector features (a shape) from a shapefile or any other vector format supported by the GDAL/OGR library, such as GeoPackage, GeoJSON or KML. The loaded shape is used as an image in [Calculate Map](Calculate-Map.html), [Calculate Categorical Map](Calculate-Categorical-Map.html) and [Calculate Multiple Maps](Calculate-Multiple-Maps.html), through [Number Shape](Number-Shape.html), and as the categories of [Extract Categorical Map Attributes](Extract-Categorical-Map-Attributes.html).
 
 Each feature defines the value of the cells it covers: the value of a numeric attribute or a constant value.
 

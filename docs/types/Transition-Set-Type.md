@@ -1,6 +1,6 @@
 ---
 title: "Transition Set Type"
-nav_order: 44
+nav_order: 45
 parent: "Type System"
 grand_parent: "Core Concepts"
 ---

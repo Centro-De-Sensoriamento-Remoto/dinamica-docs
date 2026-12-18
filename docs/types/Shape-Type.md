@@ -1,6 +1,6 @@
 ---
 title: "Shape Type"
-nav_order: 37
+nav_order: 38
 parent: "Type System"
 grand_parent: "Core Concepts"
 since: "9.0.0"
@@ -13,7 +13,7 @@ development: true
 
 A **Shape** is a set of vector features — points, lines or polygons — loaded into memory by [Load Shape](../functors/Load-Shape.html), each feature associated with a value: the value of a numeric attribute or a constant. A shape also keeps the projection of its source and the options that define how its features cover cells: whether only the cell centers or all touched cells are considered, and how the values of overlapping features are combined.
 
-A shape has no grid of its own. It is used as an image in [Calculate Map](../functors/Calculate-Map.html), [Calculate Categorical Map](../functors/Calculate-Categorical-Map.html) and [Calculate Multiple Maps](../functors/Calculate-Multiple-Maps.html), through [Number Shape](../functors/Number-Shape.html), where it is rasterized in the grid defined by the maps of the calculation and reprojected to their projection, if necessary. A shape cannot be used where a [Map](Map-Type.html) is expected.
+A shape has no grid of its own. It is used as an image in [Calculate Map](../functors/Calculate-Map.html), [Calculate Categorical Map](../functors/Calculate-Categorical-Map.html) and [Calculate Multiple Maps](../functors/Calculate-Multiple-Maps.html), through [Number Shape](../functors/Number-Shape.html), where it is rasterized in the grid defined by the maps of the calculation and reprojected to their projection, if necessary. A shape cannot be used where a [Map](Map-Type.html) is expected. A shape can also define the classes in [Extract Categorical Map Attributes](../functors/Extract-Categorical-Map-Attributes.html), whose values must then be 32-bit integers.
 
 ## GUI Editor
 
@@ -33,7 +33,7 @@ result := # [ #landscape + #municipalities ] .float32 .default .auto .none;
 ## Automatic Conversions
 
 - **Converted from**: None.
-- **Converted to**: the sequencing conversion to [None Type](None-Type.html) — used to force execution order via `sequenceInput`/`sequenceOutput` ports, not to transform a value.
+- **Converted to**: [Categorical Map Or Shape Type](Categorical-Map-Or-Shape-Type.html), which never fails, and the sequencing conversion to [None Type](None-Type.html) — used to force execution order via `sequenceInput`/`sequenceOutput` ports, not to transform a value.
 
 See [Type System](../Type-System.html).
 {% endraw %}

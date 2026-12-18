@@ -1,6 +1,6 @@
 ---
 title: "Kml Type"
-nav_order: 50
+nav_order: 51
 parent: "Type System"
 grand_parent: "Core Concepts"
 ---

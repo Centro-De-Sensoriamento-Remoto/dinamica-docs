@@ -1,6 +1,6 @@
 ---
 title: "Map Type"
-nav_order: 36
+nav_order: 37
 parent: "Type System"
 grand_parent: "Core Concepts"
 ---

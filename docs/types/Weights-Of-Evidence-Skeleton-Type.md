@@ -1,6 +1,6 @@
 ---
 title: "Weights Of Evidence Skeleton Type"
-nav_order: 46
+nav_order: 47
 parent: "Type System"
 grand_parent: "Core Concepts"
 ---

@@ -1,6 +1,6 @@
 ---
 title: "Transition Matrix Type"
-nav_order: 43
+nav_order: 44
 parent: "Type System"
 grand_parent: "Core Concepts"
 ---

@@ -1,6 +1,6 @@
 ---
 title: "Image Expression Type"
-nav_order: 49
+nav_order: 50
 parent: "Type System"
 grand_parent: "Core Concepts"
 ---
