@@ -46,7 +46,7 @@ When Categories is a sparse map, only its non-null cells are visited; the cells 
 
 ### Shapes as categories
 
-When Categories is a shape, loaded by [Load Shape](Load-Shape.html), the shape is rasterized in the grid of Map, using the rasterization rule, merge rule and null value defined in Load Shape. The extent of the shape does not change the grid, and the shape is reprojected to the projection of Map when the projections differ. Cells outside every feature, and cells of features whose attribute is null, have null classes and are ignored.
+When Categories is a shape, loaded by [Load Shape](Load-Shape.html), the shape is rasterized in the grid of Map, using the rasterization rule, merge rule and null value defined in Load Shape. The extent of the shape does not change the grid, and the shape is reprojected to the projection of Map when the projections differ. Cells outside every feature, and cells of features whose attribute is null, have null classes and are ignored. Only the blocks of 256 by 256 cells that intersect the envelope of a feature are visited, so a shape covering a small part of Map takes a small part of the time.[^900]
 
 The values of the shape must be 32-bit integers. A shape whose values come from a real or 64-bit integer field is accepted when all its values, and its null value, are integers within the 32-bit range; otherwise the calculation fails. With the merge rules Add, Minimum and Maximum, the value combined in the cells covered by overlapping features is the class of those cells, like any other value. With Last, each such cell belongs only to the class of the last feature covering it.[^900]
 
