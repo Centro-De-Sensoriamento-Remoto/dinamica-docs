@@ -42,7 +42,7 @@ Each attribute has a predefined name that can be used to retrieve it by name (ra
 
 If an attribute cannot be determined for a class, its entry is omitted from Attributes rather than being filled with a placeholder. Minimum and maximum values are only determined when the class has at least one non-null cell.
 
-When Categories is a sparse map, only its non-null cells are visited; the cells where it is null are skipped.[^8150] When Categories is a GeoTIFF (`.tif`) map kept on disk and read on demand, as with the storage mode Prefer Disk, whose file leaves out the blocks of null cells, only the blocks stored in the file are visited.[^900] The results are the same as for a dense map, including the number of null cells of each class.
+When Categories is a sparse map, only its non-null cells are visited; the cells where it is null are skipped.[^8150] When Categories is a GeoTIFF (`.tif`) map kept on disk and read on demand, as with the storage mode Prefer Disk, whose file leaves out the blocks of null cells, only the blocks stored in the file are visited, also when Categories is virtualized to match the format of Map.[^900] The results are the same as for a dense map, including the number of null cells of each class.
 
 ### Shapes as categories
 
