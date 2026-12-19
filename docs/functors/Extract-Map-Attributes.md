@@ -41,7 +41,7 @@ Each attribute has a predefined name that can be used to retrieve it by name (ra
 
 If an attribute cannot be determined, its entry is omitted from Attributes rather than being filled with a placeholder. Minimum and maximum values are only determined when the map has at least one non-null cell.
 
-When Map is sparse, only its non-null cells are visited; the null cells are skipped.[^8150] The results are the same as for a dense map, including the number of null cells.
+When Map is sparse, only its non-null cells are visited; the null cells are skipped.[^8150] When Map is a GeoTIFF (`.tif`) map kept on disk and read on demand, as with the storage mode Prefer Disk, whose file leaves out the blocks of null cells, only the blocks stored in the file are visited, also when the map is virtualized.[^900] The results are the same as for a dense map, including the number of null cells.
 
 **Basic attributes**
 
@@ -111,5 +111,7 @@ ExtractMapAttributes
 See practical examples of this functor in [Lesson 6: Extracting the attributes and calculating basic statistics from a map](../guidebook/Map-Attributes-And-Basic-Statistics.html) of the Guidebook.
 
 [^8150]: Available in Dinamica EGO 8.15.0 and later versions. Version 8.15.0 is a development version, superseded by development version 9.0.0. Details may change before release.
+
+[^900]: Available in Dinamica EGO 9.0.0 and later versions. Version 9.0.0 is currently under development, and details may change before release.
 
 {% endraw %}
