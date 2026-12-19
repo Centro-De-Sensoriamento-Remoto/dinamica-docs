@@ -43,6 +43,8 @@ Increasing Bandwidth spreads the density estimate over a wider area around each 
 
 The kernel function used is the quartic function k(h) = (3/PI)\*(1-h^2)^2.
 
+The cells of Events known to be null are not visited when collecting the events: the null cells of a sparse map, and the blocks left out of the file of a GeoTIFF (`.tif`) map kept on disk and read on demand, as with the storage mode Prefer Disk.[^900]
+
 **References**
 
 Bailey, T. and Gatrell, A., 1995: Interactive Spatial Data Analysis. Longman, Harlow.
@@ -52,4 +54,6 @@ Silverman, W., 1986: Density estimation. Chapman and Hall, London.
 ## Internal Name
 
 CalcKernelMap
+
+[^900]: Available in Dinamica EGO 9.0.0 and later versions. Version 9.0.0 is currently under development, and details may change before release.
 {% endraw %}

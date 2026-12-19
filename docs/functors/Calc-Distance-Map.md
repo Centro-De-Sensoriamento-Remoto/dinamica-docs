@@ -44,6 +44,8 @@ Raises an error if Null Value is not compatible with Cell Type.
 
 Reports a warning if Cell Type could degrade performance.
 
+The cells of Categorical Map known to be null are not visited when collecting the cells of the categories: the null cells of a sparse map, and the blocks left out of the file of a GeoTIFF (`.tif`) map kept on disk and read on demand, as with the storage mode Prefer Disk.[^900]
+
 ## Internal Name
 
 CalcDistanceMap
@@ -51,4 +53,6 @@ CalcDistanceMap
 ## Usage examples
 
 See practical examples of this functor in [Lesson 18: Building a land-use and land-cover change simulation model](../guidebook/Land-Use-Change-Simulation-Model.html) of the Guidebook.
+
+[^900]: Available in Dinamica EGO 9.0.0 and later versions. Version 9.0.0 is currently under development, and details may change before release.
 {% endraw %}

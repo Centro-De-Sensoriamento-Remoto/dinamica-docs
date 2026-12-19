@@ -44,7 +44,11 @@ Raises an error if Null Value is not compatible with Cell Type.
 
 Reports a warning if Cell Type could degrade performance.
 
+The cells of Source known to be null are not visited when collecting the features: the null cells of a sparse map, and the blocks left out of the file of a GeoTIFF (`.tif`) map kept on disk and read on demand, as with the storage mode Prefer Disk.[^900]
+
 ## Internal Name
 
 CalcDistanceToFeatureMap
+
+[^900]: Available in Dinamica EGO 9.0.0 and later versions. Version 9.0.0 is currently under development, and details may change before release.
 {% endraw %}

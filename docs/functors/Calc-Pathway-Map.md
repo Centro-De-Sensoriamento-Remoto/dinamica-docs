@@ -45,6 +45,8 @@ This functor reports an error if a local minimum is found on the cost map.
 
 Sources uses Map Type, rather than Categorical Map Type, so that Calc Destination Map can be connected directly to it in a typical road-construction arrangement.
 
+The cells of Sources known to be null are not visited when collecting the source features: the null cells of a sparse map, and the blocks left out of the file of a GeoTIFF (`.tif`) map kept on disk and read on demand, as with the storage mode Prefer Disk.[^900]
+
 ## Internal Name
 
 CalcPathwayMap
@@ -52,4 +54,6 @@ CalcPathwayMap
 ## Usage examples
 
 See practical examples of this functor in [Lesson 17: Calculating accumulated cost surface and least-cost pathway](../guidebook/Cost-Surface-And-Least-Cost-Pathway.html) of the Guidebook.
+
+[^900]: Available in Dinamica EGO 9.0.0 and later versions. Version 9.0.0 is currently under development, and details may change before release.
 {% endraw %}

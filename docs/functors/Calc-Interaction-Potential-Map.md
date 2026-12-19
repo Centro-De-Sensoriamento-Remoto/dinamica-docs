@@ -44,7 +44,11 @@ Mask does not affect which source-feature cells are collected, only the final ca
 
 The potential of each cell is the sum, over every source feature, of the feature's value divided by the distance between the current cell and the feature, raised to Distance Decay Exponent.
 
+The cells of Source known to be null are not visited when collecting the source features: the null cells of a sparse map, and the blocks left out of the file of a GeoTIFF (`.tif`) map kept on disk and read on demand, as with the storage mode Prefer Disk.[^900]
+
 ## Internal Name
 
 CalcInteractionPotentialMap
+
+[^900]: Available in Dinamica EGO 9.0.0 and later versions. Version 9.0.0 is currently under development, and details may change before release.
 {% endraw %}
