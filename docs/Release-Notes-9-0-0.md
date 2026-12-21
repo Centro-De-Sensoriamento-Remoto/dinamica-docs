@@ -177,6 +177,7 @@ None of these changes affect results.
 ### Maps kept on disk
 
 - Maps kept on disk and read on demand, as with the storage mode Prefer Disk, no longer expose the invalid values (NaN and infinite) of real map files. These cells are read as null cells, as in maps loaded in memory. Before, the functors that read the cells in blocks, such as [Save Map](functors/Save-Map.html) and the calculators that run on accelerator devices, received the invalid values. The cells written in blocks to these maps also have their invalid values replaced by the null value.[^900-devel-3]
+- The region masks of a region map kept on disk, given by [Get Region Info](functors/Get-Region-Info.html) and used by [Regionalize Map](functors/Regionalize-Map.html) and [Merge Regional Maps](functors/Merge-Regional-Maps.html), have the same format as those of a region map loaded in memory: Unsigned 8 Bit Integer cells, null value 0, 1 in the cells of the region and 2 in the cells of the other regions and of the border. Before, they had the cell type and the null value of the region map, and a region whose identifier was equal to the value returned as the null value of a region map without null value was treated as null.[^900-devel-3]
 
 ### Tables
 
