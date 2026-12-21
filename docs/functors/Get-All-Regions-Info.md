@@ -35,7 +35,11 @@ None.
 
 The table is built from the bounds of the regions, without creating their masks, also when the region manager creates the masks on demand. See the notes of [Region Manager](Region-Manager.html#notes).
 
+When the regions are defined by a shape, the regions are given in the default grid of the shape, defined by the Default Cell Width and Default Cell Height of [Load Shape](Load-Shape.html), and an error is reported when the shape has no default grid. See [Regions defined by a shape](Region-Manager.html#regions-defined-by-a-shape).[^900]
+
 ## Internal Name
 
 GetAllRegionsInfo
+
+[^900]: Available in Dinamica EGO 9.0.0 and later versions. Version 9.0.0 is currently under development, and details may change before release.
 {% endraw %}

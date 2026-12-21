@@ -42,7 +42,11 @@ Merging cells outside the region masks raises an error if two different regional
 
 Placing this functor inside a [For Each Region](For-Each-Region.html) container raises an error, since the region manager that container exposes does not store regional maps — it only splits a map into regions, it does not collect them back together. Use a [Region Manager](Region-Manager.html) (or [Region](Region.html)) instead, with [Regional Map](Regional-Map.html) registering each region's map inside it.
 
+When the regions are defined by a shape, the global map covers the extent of the shape, moved outwards to the cells of the regional maps. See [Regions defined by a shape](Region-Manager.html#regions-defined-by-a-shape).[^900]
+
 ## Internal Name
 
 MergeRegionalMaps
+
+[^900]: Available in Dinamica EGO 9.0.0 and later versions. Version 9.0.0 is currently under development, and details may change before release.
 {% endraw %}

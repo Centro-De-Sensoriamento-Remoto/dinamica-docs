@@ -11,7 +11,7 @@ development: true
 {% raw %}
 # Categorical Map Or Shape Type
 
-A **Categorical Map Or Shape** is a value that is either a [Categorical Map](Categorical-Map-Type.html) or a [Shape](Shape-Type.html), used where both can define the class of each cell of a map. It is accepted by the Categories input of [Extract Categorical Map Attributes](../functors/Extract-Categorical-Map-Attributes.html).
+A **Categorical Map Or Shape** is a value that is either a [Categorical Map](Categorical-Map-Type.html) or a [Shape](Shape-Type.html), used where both can define the class of each cell of a map. It is accepted by the Categories input of [Extract Categorical Map Attributes](../functors/Extract-Categorical-Map-Attributes.html) and by the Regions input of [Region Manager](../functors/Region-Manager.html) and [For Each Region](../functors/For-Each-Region.html).
 
 A categorical map defines the classes through its cell values. A shape defines them through the values of its features, rasterized in the grid of the map being analyzed; in this case the values must be 32-bit integers.
 

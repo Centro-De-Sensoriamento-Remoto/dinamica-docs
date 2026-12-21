@@ -40,7 +40,11 @@ Crops a categorical map down to a single region, returning the piece of the map 
 
 Region Id can be set to a fixed constant instead of being left to auto-bind, but doing so triggers a warning recommending that it be supplied by an enclosing loop's current iteration instead.
 
+When the regions are defined by a shape, the region is rasterized in the grid of the map being regionalized, and the regional map covers the envelopes of the features of the region moved outwards to the cells of that map, plus Border Cells. See [Regions defined by a shape](Region-Manager.html#regions-defined-by-a-shape).[^900]
+
 ## Internal Name
 
 RegionalizeCategoricalMap
+
+[^900]: Available in Dinamica EGO 9.0.0 and later versions. Version 9.0.0 is currently under development, and details may change before release.
 {% endraw %}
