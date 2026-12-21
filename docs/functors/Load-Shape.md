@@ -15,7 +15,7 @@ development: true
 
 Loads vector features (a shape) from a shapefile or any other vector format supported by the GDAL/OGR library, such as GeoPackage, GeoJSON or KML. The loaded shape is used as an image in [Calculate Map](Calculate-Map.html), [Calculate Categorical Map](Calculate-Categorical-Map.html) and [Calculate Multiple Maps](Calculate-Multiple-Maps.html), through [Number Shape](Number-Shape.html), and as the categories of [Extract Categorical Map Attributes](Extract-Categorical-Map-Attributes.html), and as the regions of [Region Manager](Region-Manager.html) and [For Each Region](For-Each-Region.html).
 
-Each feature defines the value of the cells it covers: the value of a numeric attribute or a constant value.
+Each feature defines the value of the cells it covers: the value of a numeric or text attribute, or a constant value.
 
 ## Inputs
 
@@ -28,7 +28,7 @@ Each feature defines the value of the cells it covers: the value of a numeric at
 | Name | Type | Description | Default Value |
 | --- | --- | --- | --- |
 | Null Value | [Null Value Type](../types/Null-Value-Type.html) | Null value of the cells not covered by any feature and of the cells covered by features whose attribute is null. When .default, the default null value of the cell type is used. | .default |
-| Shape Attribute Name | [String Type](../types/String-Type.html) | Name of the numeric attribute that defines the value of the cells covered by each feature. Cannot be used together with Default Output Value; exactly one of the two must be given. | .none |
+| Shape Attribute Name | [String Type](../types/String-Type.html) | Name of the numeric or text attribute that defines the value of the cells covered by each feature. The values of a text attribute must be decimal numbers or empty; see [Text attributes](#text-attributes). Cannot be used together with Default Output Value; exactly one of the two must be given. | .none |
 | Default Output Value | [Real Value Type](../types/Real-Value-Type.html) | Value of the cells covered by all features. Cannot be used together with Shape Attribute Name; exactly one of the two must be given. | .none |
 | Suffix Digits | [Non Negative Integer Value Type](../types/Non-Negative-Integer-Value-Type.html) | Number of digits used to render Step as a filename suffix. If Step needs more digits than this, it is used unmodified. If zero, no suffix is added. This is an advanced port. | 0 |
 | Use Cell Center Only | [Boolean Value Type](../types/Boolean-Value-Type.html) | If true, only the cells whose centers are covered by a feature receive its value. If false, all cells touched by the feature receive its value. Points and lines always mark the cells along their path. | Yes |
@@ -60,7 +60,21 @@ The cell type of the shape depends on where the values come from:
 - An attribute of 32-bit integers gives Signed 32 Bit Integer cells. Attributes of 64-bit integers and of real numbers give IEEE 754 64 Bit Real cells. A 64-bit integer that cannot be represented exactly by a 64-bit real is rounded, and a warning is reported.
 - A Default Output Value that is an integer representable by Signed 32 Bit Integer gives Signed 32 Bit Integer cells. Any other value gives IEEE 754 64 Bit Real cells.
 
-String attributes, and any other non-numeric attribute, are rejected.
+- A text attribute gives Signed 32 Bit Integer cells when all its values are integers representable by that type, and IEEE 754 64 Bit Real cells otherwise.
+
+Attributes that are neither numeric nor text, such as dates, are rejected.
+
+### Text attributes
+
+The values of a text attribute are converted to numbers, so codes stored as text can be used without a Select Statement:
+
+- Spaces around the value are ignored.
+- Only plain decimal notation is accepted: an optional sign, digits and, optionally, a point followed by digits, such as `12`, `-3`, `+4`, `007`, `2.5` and `.5`. Scientific notation (`1e3`), the decimal comma (`1,5`), `inf`, `nan`, hexadecimal numbers (`0x1A`) and any other text are errors.
+- A value whose absolute value is 2^53 or greater is an error, since it cannot be represented exactly by a 64-bit real number.
+- An empty value, or one with only spaces, is null, as a feature whose attribute is null.
+- Different texts that represent the same number, such as `01` and `1`, give the same value; as categories or regions, they are the same category or region.
+
+[Rasterize Shape](Rasterize-Shape.html) converts text attributes with the rules of GDAL, which turn text that is not a number into 0 without reporting an error.
 
 ### Null attributes and overlapping features
 
