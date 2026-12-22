@@ -24,10 +24,12 @@ Input [ports](../Functors-And-Ports.html#ports) of type Shape are non-editable, 
 For the same reason, input [ports](../Functors-And-Ports.html#ports) of type Shape cannot receive a constant in [EGO Script](../EGO-Script.html) — see [Constants](../EGO-Script.html#constants). A Shape is always obtained by calling [Load Shape](../functors/Load-Shape.html), and reused by referencing the variable bound to its output:
 
 ```
-// Adds the density of the municipality that covers each cell to a map.
-landscape := LoadMap "c:/data/landscape.tif";
+landUse := LoadCategoricalMap "c:/data/land_use.tif";
 municipalities := LoadShape { filename = "c:/data/municipalities.shp", shapeAttributeName = $"(density)" };
-result := # [ #landscape + #municipalities ] .float32 .default .auto .none;
+
+// Estimates the number of inhabitants of each urban cell (class 3) of 0.01 square kilometer from the population
+// density of the municipality that covers it.
+population := # [ if #landUse = 3 then #municipalities * 0.01 else null ] .float32 .default .auto .none;
 ```
 
 ## Automatic Conversions

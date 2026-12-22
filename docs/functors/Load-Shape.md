@@ -110,16 +110,19 @@ LoadShape
 
 ## Usage examples
 
-Adding the population density of each municipality, stored in a shapefile, to a map:
+Estimating the number of inhabitants of the urban cells of a land use map, from the population density of each municipality stored in a shapefile:
 
 ```
-landscape := LoadMap { filename = "landscape.tif" };
+// Land use map with cells of 100 m x 100 m (0.01 square kilometer), in which class 3 is urban.
+landUse := LoadCategoricalMap { filename = "land_use.tif" };
 
-// The value of each cell is the density of the municipality that covers its center.
+// The value of each cell is the population density, in inhabitants per square kilometer, of the municipality that
+// covers its center.
 municipalities := LoadShape { filename = "municipalities.shp", shapeAttributeName = $"(density)" };
 
-result := CalculateMap { expression = [ i1 + i2 ], cellType = .float32 } {{
-    NumberMap landscape 1;
+// Each urban cell receives the density of its municipality times the area of the cell; the other cells are null.
+population := CalculateMap { expression = [ if i1 = 3 then i2 * 0.01 else null ], cellType = .float32 } {{
+    NumberMap landUse 1;
 
     NumberShape municipalities 2;
 }};
@@ -128,6 +131,6 @@ result := CalculateMap { expression = [ i1 + i2 ], cellType = .float32 } {{
 The same calculation using the abbreviated syntax:
 
 ```
-result := # [ #landscape + #municipalities ] .float32 .default .auto .none;
+population := # [ if #landUse = 3 then #municipalities * 0.01 else null ] .float32 .default .auto .none;
 ```
 {% endraw %}
