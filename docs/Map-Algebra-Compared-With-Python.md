@@ -6,15 +6,15 @@ parent: "Language and Expressions"
 {% raw %}
 # Map Algebra Compared with Python
 
-> **Draft.** This page compares the map calculators of Dinamica EGO 8.15.0 with map algebra written in Python using NumPy, rasterio, SciPy, pandas and Numba. Library behaviour is described for current releases of those packages; check their documentation before relying on a specific detail. A companion page, [Map Algebra Compared with GDAL](Map-Algebra-Compared-With-GDAL.html), compares the same features with `gdal raster calc`.
+> This page compares the map calculators of Dinamica EGO 8.15.0 with map algebra written in Python using NumPy, rasterio, SciPy, pandas, GeoPandas and Numba. The use of shapes in the map calculators is available in Dinamica EGO 9.0.0 and later.[^900] Library behaviour is described for current releases of those packages; check their documentation before relying on a specific detail. A companion page, [Map Algebra Compared with GDAL](Map-Algebra-Compared-With-GDAL.html), compares the same features with `gdal raster calc`.
 
 ## Overview
 
-Python has no single map algebra tool. The usual equivalent of [Calculate Map](functors/Calculate-Map.html) is a script that reads rasters into NumPy arrays with rasterio, computes the result with array operations, and writes it back with rasterio. SciPy provides neighbourhood filters, pandas provides table joins and Numba compiles custom loops.
+Python has no single map algebra tool. The usual equivalent of [Calculate Map](functors/Calculate-Map.html) is a script that reads rasters into NumPy arrays with rasterio, computes the result with array operations, and writes it back with rasterio. SciPy provides neighbourhood filters, pandas provides table joins, GeoPandas reads vector files and Numba compiles custom loops.
 
 The two approaches differ in where the semantics of a calculation live:
 
-- **Calculate Map** evaluates an expression once per cell, and the semantics are built in: null propagation, error recovery, mirrored edges, neighbourhoods that skip null cells, table lookups, alignment of inputs with different extents and resolutions, tiling and parallel execution.
+- **Calculate Map** evaluates an expression once per cell, and the semantics are built in: null propagation, error recovery, mirrored edges, neighbourhoods that skip null cells, table lookups, alignment of inputs with different extents and resolutions, rasterization of shapes, tiling and parallel execution.
 - **Python** evaluates whole arrays at once, and none of these semantics come for free. Each one is a choice of function, argument or helper code, and several of the obvious choices behave differently from Dinamica EGO.
 
 As a result, every Calculate Map calculation can be reproduced in Python, and Python can compute things no calculator expression can, because it is a general-purpose language. The difference is in **how much has to be written** and in how easily the result departs from the intended semantics: a one-line Calculate Map expression typically becomes ten to twenty lines of Python.
@@ -45,6 +45,11 @@ This page compares what each approach can express and shows the Python equivalen
 | User-defined window aggregation | `nbReduce` | Numba loop, Numba `@stencil` or `generic_filter` |
 | Lookup tables | Exact, bounds, closest key, linear interpolation, key-exists test | `np.searchsorted`, `np.interp`, `np.isin` |
 | Multi-column tables | Multi-key join, named or indexed column | `pandas` `MultiIndex` or `merge` |
+| Vector features as input | [Shapes](#shapes), referred to as maps[^900] | GeoPandas plus `rasterio.features.rasterize` |
+| Grid and projection of the vector features | Taken from the maps of the calculation, when it has maps; reprojected automatically[^900] | Passed to `rasterize`; reprojected with `to_crs` |
+| Overlapping features | Last, sum, minimum or maximum[^900] | Last or sum; sort the features to obtain the minimum or the maximum |
+| Calculation with vector features and no map | [Yes](#calculations-with-only-shapes), on the default grids of the shapes[^900] | Yes, on any grid defined in the script |
+| Statistics by polygon | [Extract Categorical Map Attributes](#statistics-and-regions-defined-by-polygons), one class per cell[^900] | `exactextract` or `rasterstats`, each polygon on its own; `exactextract` weights the cells by the fraction covered |
 | Random numbers | `rand`, `rUniform`, `rNormal`, `rPoisson` | `numpy.random.Generator` |
 | Whole-map statistics in the same calculation | Through [Extract Map Attributes](functors/Extract-Map-Attributes.html) connected as a table | Any reduction over the array |
 | Global operations (connected components, distance maps, iterative solvers) | Other functors in the model | `scipy.ndimage`, scikit-image and other libraries, in the same script |
@@ -60,9 +65,9 @@ This page compares what each approach can express and shows the Python equivalen
 | --- | --- | --- |
 | Evaluation | The expression describes the value of one cell; the functor evaluates it for every cell of the result | Each NumPy operation runs over the whole array before the next one starts |
 | Binding inputs | Maps, tables and values bound to script variables, referred to as `#name`, `%name` and `$name` in the [abbreviated syntax](EGO-Script.html#calculator-functor-shorthand) | Arrays read with rasterio, tables read with pandas, values as Python numbers |
-| Kinds of input | Maps, lookup tables, multi-column tables and scalar values | Any Python object |
+| Kinds of input | Maps, shapes[^900], lookup tables, multi-column tables and scalar values | Any Python object |
 | Precision | Always real (double precision), converted to the Cell Type at the end | The data type of the arrays involved; integer arrays use integer arithmetic |
-| Alignment | Image virtualization builds a common extent at the highest resolution among the inputs; only the projection must match | Arrays must have the same shape; inputs on different grids are resampled explicitly to a grid you choose |
+| Alignment | Image virtualization builds a common extent at the highest resolution among the input maps; only their projection must match. Shapes are rasterized on that grid and reprojected when necessary[^900] | Arrays must have the same shape; inputs on different grids are resampled explicitly to a grid you choose |
 | Output | One map per functor, or several maps from Calculate Multiple Maps | Any number of arrays, written with rasterio |
 | Out-of-range results | The cell becomes null | Integers wrap around and casts are silent unless checked |
 
@@ -362,15 +367,123 @@ rng.poisson(lam, shape)      # rPoisson(lam)
 
 Dinamica EGO draws only for the cells actually evaluated. NumPy draws for every cell of the array, which matters only when reproducing a sequence with a fixed seed.
 
+### Shapes
+
+A shape, the vector features loaded by [Load Shape](functors/Load-Shape.html) from any format supported by GDAL/OGR, is an operand of the expression like a map.[^900] Each feature gives its cells the value of an attribute or a constant, and the cells outside every feature are null. The shape is rasterized on demand, in blocks, on the grid defined by the maps of the calculation, and is reprojected when its projection is different:
+
+```
+@charset = UTF-8
+Script {{
+    biomass := LoadMap "biomass.tif";
+
+    // The value of each cell is the factor of the municipality that covers its center.
+    municipalityFactor := LoadShape { filename = "municipalities.gpkg", shapeAttributeName = $"(factor)" };
+
+    // Biomass adjusted by the factor of each municipality; null outside the municipalities
+    adjusted := # [ #biomass * #municipalityFactor ] .float32 -9999 .auto .none;
+
+    SaveMap adjusted "adjusted.tif";
+}};
+```
+
+Every image operator accepts a shape, including the neighbourhood functions: `nbCount(#protectedAreas, 5, 5)` counts the cells of the window inside a protected area. When the calculation has maps, the shape does not contribute to the extent or the cell size of the result. See [Number Shape](functors/Number-Shape.html).
+
+In Python, the features are read with GeoPandas and rasterized with rasterio on the grid of one of the rasters. The `read_shape` helper reproduces the behaviour of a shape with the default options of Load Shape. It uses the `profile` returned by `read`:
+
+```python
+import geopandas as gpd
+from rasterio.features import rasterize
+
+def read_shape(path, profile, column=None, value=1.0, all_touched=False):
+    """Cells of a vector file on the grid of profile; cells outside the features are masked."""
+    features = gpd.read_file(path).to_crs(profile["crs"])
+    values = pd.to_numeric(features[column]).astype("float64") if column else [value] * len(features)
+    cells = rasterize(zip(features.geometry, values),
+                      out_shape=(profile["height"], profile["width"]), transform=profile["transform"],
+                      fill=np.nan, dtype="float64", all_touched=all_touched)
+    return np.ma.masked_invalid(cells)
+
+biomass, profile = read("biomass.tif")
+factor = read_shape("municipalities.gpkg", profile, column="factor")
+
+write("adjusted.tif", biomass * factor, profile, "float32", -9999)
+```
+
+Several details of the helper are needed to obtain the same result:
+
+| Aspect | Dinamica EGO | Python |
+| --- | --- | --- |
+| Grid | The grid of the maps or, without maps, the default grids of the shapes | `out_shape` and `transform` must be those of the raster |
+| Projection | Reprojected to the projection of the maps | `rasterize` receives geometries without a CRS. Without `to_crs`, features in another CRS fall outside the grid and the result is empty, with no error |
+| Long segments | Subdivided before the reprojection | `to_crs` moves only the vertices; call `segmentize` on the geometries first |
+| Cells outside the features | Null | 0 by default, the same as a feature whose value is 0; use `fill=np.nan` and mask |
+| Null attribute | The cells are null | Read as NaN, which must be masked after rasterizing |
+| Text attribute | Decimal numbers are converted; any other text is an error | `rasterize` rejects text; `pd.to_numeric` converts numbers and raises an error for any other text |
+| Merge Rule Minimum or Maximum | An option of Load Shape | Sort the features by value, in decreasing order for the minimum and in increasing order for the maximum |
+| Merge Rule Add | An option of Load Shape | `merge_alg=MergeAlg.add` with `fill=0`, and `geometry_mask` for the cells outside the features. With `fill=np.nan`, every cell is NaN |
+| Memory | All the features are kept in memory; the cells are rasterized in blocks | All the features and the whole array are in memory, unless the script rasterizes one window at a time |
+
+#### Calculations with only shapes
+
+A calculation without maps uses the [default grids](functors/Load-Shape.html#default-grid) of its shapes, defined by Default Cell Width and Default Cell Height in Load Shape.[^900] The default grid of a shape covers its extent, moved outwards to multiples of the cell size. The grids of the shapes are combined as the grids of maps: the union of their extents, with the smallest cell width and height. Every shape must define its default grid, and all shapes must have the same projection; otherwise the calculation is an error when it runs. When the calculation has a map, the default grids are ignored.
+
+```
+@charset = UTF-8
+Script {{
+    municipalityFactor := LoadShape {
+        filename = "municipalities.gpkg",
+        shapeAttributeName = $"(factor)",
+        defaultCellWidth = 30,
+        defaultCellHeight = 30
+    };
+
+    protectedAreas := LoadShape {
+        filename = "protected.gpkg",
+        defaultOutputValue = 1,
+        defaultCellWidth = 30,
+        defaultCellHeight = 30
+    };
+
+    // Factor of each municipality, outside the protected areas
+    available := # [ if isNull(#protectedAreas) then #municipalityFactor else null ] .float32 -9999 .auto .none;
+
+    SaveMap available "available.tif";
+}};
+```
+
+In Python, the script calculates the grid. The `shape_grid` helper reproduces the grid of Dinamica EGO for shapes with the same cell size, and its result is used as the profile of `read_shape` and `write`:
+
+```python
+def shape_grid(paths, width, height):
+    """Profile of the grid covering all the files, with corners on multiples of the cell size."""
+    layers = [gpd.read_file(path) for path in paths]
+    if any(layer.crs != layers[0].crs for layer in layers):
+        raise ValueError("The files must have the same CRS")
+    bounds = np.array([layer.total_bounds for layer in layers])
+    left, bottom = np.floor(bounds[:, :2].min(axis=0) / (width, height)) * (width, height)
+    right, top = np.ceil(bounds[:, 2:].max(axis=0) / (width, height)) * (width, height)
+    return {"driver": "GTiff", "crs": layers[0].crs,
+            "transform": rasterio.transform.from_origin(left, top, width, height),
+            "width": round((right - left) / width), "height": round((top - bottom) / height)}
+
+profile = shape_grid(["municipalities.gpkg", "protected.gpkg"], 30, 30)
+factor = read_shape("municipalities.gpkg", profile, column="factor")
+protected = read_shape("protected.gpkg", profile)
+
+available = np.ma.masked_where(~np.ma.getmaskarray(protected), factor)
+
+write("available.tif", available, profile, "float32", -9999)
+```
+
 ## What Python expresses that Calculate Map does not
 
 - **Multiband rasters as arrays.** `src.read()` returns a 3-D array, and operations broadcast over bands: `(a + b).mean(axis=0)` averages the band sums. Dinamica EGO computes the same results once the layers are extracted with [Extract Map Layer](functors/Extract-Map-Layer.html) and connected as separate maps, as shown in [Multiband rasters](Map-Algebra-Compared-With-GDAL.html#multiband-rasters) on the GDAL page.
-- **Georeferenced coordinates.** `rasterio.transform.xy(transform, rows, cols)` gives the coordinates of the cell centres in the CRS of the raster. Dinamica EGO exposes the grid position (`line`, `column`) instead. The georeferenced position can be derived by connecting the output of [Extract Map Attributes](functors/Extract-Map-Attributes.html) as a table and combining `line` and `column` with the registration coordinate, registration cell and original cell size attributes.
-<!-- TODO: confirm the registration convention (corner or centre, line direction) and add the exact formula. -->
+- **Georeferenced coordinates.** `rasterio.transform.xy(transform, rows, cols)` gives the coordinates of the cell centres in the CRS of the raster. Dinamica EGO exposes the grid position (`line`, `column`) instead. The georeferenced position can be derived by connecting the output of [Extract Map Attributes](functors/Extract-Map-Attributes.html) as a table and combining `line` and `column` with the registration coordinate, registration cell and original cell size attributes, as shown in [Coordinates](Map-Algebra-Compared-With-GDAL.html#coordinates) on the GDAL page.
 - **Bitwise operators** on integer arrays, useful for quality-flag bands. Dinamica EGO extracts a bit with arithmetic, for example `floor(#qa / 2 ^ 3) % 2` for bit 3.
 - **The full NumPy and SciPy mathematical libraries**, including hyperbolic and special functions. Dinamica EGO builds the hyperbolic functions from `exp` and `ln`, for example `(exp(#x) - exp(-#x)) / 2` for `sinh`.
 - **Arbitrary control flow** inside the per-cell logic: loops with a data-dependent number of steps, early exits and recursion, through Numba or plain Python.
 - **Global operations** in the same script: connected-component labelling, distance transforms, flow accumulation, iterative solvers and whole-map statistics. In Dinamica EGO these are separate functors connected in the model, and whole-map statistics reach an expression through [Extract Map Attributes](functors/Extract-Map-Attributes.html).
+- **Vector processing** in the same script: buffers, overlays and spatial joins with GeoPandas and Shapely, before the features are rasterized.
 - **Multidimensional data**: band stacks and time series as 3-D or 4-D arrays with xarray, reduced along any dimension.
 - **The Python ecosystem**: machine-learning models from scikit-learn or PyTorch applied cell by cell, and statistics from SciPy and statsmodels.
 
@@ -381,6 +494,7 @@ Dinamica EGO draws only for the cells actually evaluated. NumPy draws for every 
 - **Mirrored edges and null-skipping windows** in every neighbourhood function, without choosing modes or building masks.
 - **Neighbourhoods, tables and random numbers composed in one expression**, where each can depend on the others cell by cell.
 - **Alignment of inputs** with different extents and resolutions.
+- **Shapes as operands**, rasterized on the grid of the maps and reprojected when necessary, with null outside the features. Without maps, the grid comes from the shapes.[^900]
 - **Range checking**: a value outside the range of the Cell Type becomes null instead of wrapping around.
 - **Scaling**: tiled, parallel evaluation, native compilation, and skipping the null cells of sparse maps when the expression allows it (see [Null-strict maps](Calculate-Functors.html#null-strict-maps)). The Python equivalent requires Dask or windowed I/O, with overlapping chunks for neighbourhoods.
 
@@ -390,9 +504,64 @@ In Python, a multi-step calculation is ordinary code: each step is a function ca
 
 Dinamica EGO composes calculations through the model graph. Calculators, other functors, submodels and containers such as [Repeat](functors/Repeat.html) and [For Each](functors/For-Each.html) connect through ports, and the graph also provides iteration and control flow outside the expressions. Both approaches therefore reach multi-step results. The difference is that a single Calculate Map expression already combines neighbourhood, table and random operations cell by cell, where Python needs a separate array operation, with its own null handling, for each of them.
 
+## Statistics and regions defined by polygons
+
+These calculations are made by other functors of the model, not by a map calculator expression. [Extract Categorical Map Attributes](functors/Extract-Categorical-Map-Attributes.html) accepts a shape as the classes of a map:[^900]
+
+```
+@charset = UTF-8
+Script {{
+    biomass := LoadMap "biomass.tif";
+
+    // The values of the shape are the classes and must be 32-bit integers.
+    municipalities := LoadShape { filename = "municipalities.gpkg", shapeAttributeName = $"(code)" };
+
+    // Table with the attributes of the biomass, such as nonNullCells and meanCell, for each municipality
+    attributes := ExtractCategoricalMapAttributes { map = biomass, categories = municipalities };
+
+    SaveTable attributes "biomass_by_municipality.csv";
+}};
+```
+
+In Python, `exactextract` calculates the statistics of a raster for each polygon:
+
+```python
+import geopandas as gpd
+from exactextract import exact_extract
+
+with rasterio.open("biomass.tif") as src:
+    municipalities = gpd.read_file("municipalities.gpkg").to_crs(src.crs)
+
+stats = exact_extract("biomass.tif", municipalities, ["count", "mean"],
+                      include_cols="code", output="pandas")
+stats.to_csv("biomass_by_municipality.csv", index=False)
+```
+
+| Aspect | Dinamica EGO | Python |
+| --- | --- | --- |
+| Unit of the statistics | The class: features with the same value are analyzed together | The feature: one result for each polygon |
+| Overlapping polygons | Each cell belongs to one class, defined by the Merge Rule of the shape | Each polygon counts all its cells, including those shared with other polygons |
+| Cells on the border | Cell center or all touched cells | `exactextract` weights each cell by the fraction covered, so its counts can be fractional; `rasterstats` uses the cell center or all touched cells |
+| Different projection | Reprojected | `exactextract` only gives a warning, and the polygons have no cells; call `to_crs` first |
+| Result | A table, usable in the expressions of the model | A pandas `DataFrame` or a list of features |
+
+To obtain one class per cell, as Dinamica EGO does, rasterize the polygons with `read_shape` and aggregate the cells by class, leaving out the null cells of both arrays, which `scipy.ndimage.mean` would otherwise count:
+
+```python
+biomass, profile = read("biomass.tif")
+code = read_shape("municipalities.gpkg", profile, column="code")
+
+valid = ~(np.ma.getmaskarray(biomass) | np.ma.getmaskarray(code))
+means = pd.Series(biomass[valid].data).groupby(code[valid].data).mean()
+```
+
+Use `exactextract` when the polygons overlap and each one needs its own statistics, or when the polygons are small compared with the cells.
+
+Shapes also define the regions of [Region Manager](functors/Region-Manager.html) and [For Each Region](functors/For-Each-Region.html), which run part of a model for each region, with every map cropped to the region by [Regionalize Map](functors/Regionalize-Map.html).[^900] In Python, the equivalent is a loop over the features that crops each raster with `rasterio.mask.mask`.
+
 ## Side-by-side examples
 
-Each example below is complete: the EGO script and the Python script read the same input files and write the same result. The Python scripts use the `read` and `write` helpers from [Inputs and outputs](#inputs-and-outputs), and the second and third examples also use the neighbourhood and table helpers defined above. The same examples are shown with GDAL on [Map Algebra Compared with GDAL](Map-Algebra-Compared-With-GDAL.html#side-by-side-examples).
+Each example below is complete: the EGO script and the Python script read the same input files and write the same result. The Python scripts use the `read` and `write` helpers from [Inputs and outputs](#inputs-and-outputs), and the other examples also use the neighbourhood, table and shape helpers defined above. The same examples are shown with GDAL on [Map Algebra Compared with GDAL](Map-Algebra-Compared-With-GDAL.html#side-by-side-examples).
 
 ### Masked index
 
@@ -475,6 +644,35 @@ allocated = np.ma.masked_array((np.random.default_rng().random(landuse.shape) < 
 write("allocated.tif", allocated, profile, "uint8", 255)
 ```
 
+### Vector mask and attribute
+
+`protected.gpkg` holds the protected areas, which are excluded from the result. `municipalities.gpkg` holds a numeric attribute, `factor`, which is null in some municipalities; those municipalities are null in the result. The features of each file do not overlap, and both files use the projection of `biomass.tif`.
+
+```
+@charset = UTF-8
+Script {{
+    biomass := LoadMap "biomass.tif";
+    protectedAreas := LoadShape { filename = "protected.gpkg", defaultOutputValue = 1 };
+    municipalityFactor := LoadShape { filename = "municipalities.gpkg", shapeAttributeName = $"(factor)" };
+
+    result := # [
+        if isNull(#protectedAreas) then #biomass * #municipalityFactor else null
+    ] .float32 -9999 .auto .none;
+
+    SaveMap result "result.tif";
+}};
+```
+
+```python
+biomass, profile = read("biomass.tif")
+protected = read_shape("protected.gpkg", profile)
+factor = read_shape("municipalities.gpkg", profile, column="factor")
+
+result = np.ma.masked_where(~np.ma.getmaskarray(protected), biomass * factor)
+
+write("result.tif", result, profile, "float32", -9999)
+```
+
 ## Parallel execution
 
 Dinamica EGO parallelizes a map calculation without any change to the expression. The cells of the result are divided into contiguous ranges, one per task, and the tasks run on the workers described in [Parallel Execution](Parallel-Execution.html); the number of tasks follows the [granularity](Parallel-Execution.html#granularity). Each task has its own copy of the local variables. This is safe for every expression because a calculator expression only computes the value of its own cell: it reads the input maps, tables and values, but cannot write to another cell or keep state between cells.
@@ -512,9 +710,11 @@ Expressive power is only one criterion. Python is a general-purpose language wit
 - [Calculate Functors — Complete Operator Documentation](Calculate-Functors.html)
 - [Calculate Map](functors/Calculate-Map.html)
 - [Calculate Multiple Maps](functors/Calculate-Multiple-Maps.html)
+- [Load Shape](functors/Load-Shape.html) and [Number Shape](functors/Number-Shape.html)
 - [Calculate Python Expression](functors/Calculate-Python-Expression.html)
 - [Image Virtualization](Image-Virtualization.html)
 - [Parallel Execution](Parallel-Execution.html)
-- [NumPy masked arrays](https://numpy.org/doc/stable/reference/maskedarray.html), [scipy.ndimage](https://docs.scipy.org/doc/scipy/reference/ndimage.html), [rasterio](https://rasterio.readthedocs.io/) and [Numba](https://numba.readthedocs.io/)
+- [NumPy masked arrays](https://numpy.org/doc/stable/reference/maskedarray.html), [scipy.ndimage](https://docs.scipy.org/doc/scipy/reference/ndimage.html), [rasterio](https://rasterio.readthedocs.io/), [GeoPandas](https://geopandas.org/), [exactextract](https://github.com/isciences/exactextract) and [Numba](https://numba.readthedocs.io/)
 
+[^900]: Available in Dinamica EGO 9.0.0 and later versions. Version 9.0.0 is currently under development, and details may change before release.
 {% endraw %}
