@@ -24,10 +24,10 @@ The library has four tabs:
 
 | Tab | Description |
 |---|---|
-| ![All](../image/allfunctors16.png) All | All functors, including system and user submodels. Local submodels are not included. Functors and submodels are grouped by category (Input/Output, Table, Control, etc.). |
-| ![Favorites](../image/favorite16.png) Favorites | Functors and submodels marked as favorites (with the star next to the name), grouped by category. |
-| ![Submodels](../image/submodelglobal16.png) Submodels | System and user submodels, grouped by category. |
-| ![Local Submodels](../image/submodel16.png) Local Submodels | Local submodels of the models currently open, grouped by model. |
+| ![](../image/allfunctors16.png) All | All functors, including system and user submodels. Local submodels are not included. Functors and submodels are grouped by category (Input/Output, Table, Control, etc.). |
+| ![](../image/favorite16.png) Favorites | Functors and submodels marked as favorites (with the star next to the name), grouped by category. |
+| ![](../image/submodelglobal16.png) Submodels | System and user submodels, grouped by category. |
+| ![](../image/submodel16.png) Local Submodels | Local submodels of the models currently open, grouped by model. |
 
 ### Functor Library Bar
 

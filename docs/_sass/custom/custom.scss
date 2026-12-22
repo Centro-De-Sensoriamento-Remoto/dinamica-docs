@@ -35,6 +35,14 @@ html {
   filter: brightness(0.92);
 }
 
+/* Icons (class set by the script in head_custom.html): small card, vertically centered with the text on the same line. */
+.main-content img.icon {
+  margin: 0 0.25rem 0 0;
+  padding: 0.2rem;
+  border-radius: 4px;
+  vertical-align: middle;
+}
+
 /* Images with a title: the image and its caption share one card, a block of its own with a visible border in both themes. The caption is a strip attached to the bottom of the image. */
 .main-content figure.captioned {
   display: block;

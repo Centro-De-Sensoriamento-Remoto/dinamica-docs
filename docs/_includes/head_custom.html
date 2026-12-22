@@ -92,16 +92,23 @@
 </script>
 <script>
   /* Image titles: an image with alt text is wrapped in a figure, and the alt text is shown as a caption inside the image frame. */
+  /* Images narrower than MIN_WIDTH pixels (icons and buttons) get no caption, because the text would not fit the image width. */
+  /* Images up to ICON_WIDTH pixels wide get the class "icon", which aligns them with the text around them. */
   document.addEventListener('DOMContentLoaded', function () {
-    var imgs = document.querySelectorAll('.main-content img[alt]');
-    for (var i = 0; i < imgs.length; i++) {
-      var img = imgs[i];
-      var title = img.getAttribute('alt').trim();
-      if (!title) { continue; }
+    var MIN_WIDTH = 80;
+    var ICON_WIDTH = 32;
+
+    function setUpImage(img) {
+      var title = (img.getAttribute('alt') || '').trim();
+      var width = img.naturalWidth;
+      if (width && width <= ICON_WIDTH) { img.classList.add('icon'); }
+      if (!title || (width && width < MIN_WIDTH)) { return; }
       var target = img.parentNode.tagName === 'A' ? img.parentNode : img;
       var holder = target.parentNode;
       var figure = document.createElement('figure');
       figure.className = 'captioned';
+      /* Limits the figure to the image width, so long captions wrap instead of widening the frame. */
+      if (width) { figure.style.maxWidth = 'min(100%, ' + (width + 18) + 'px)'; }
       var caption = document.createElement('figcaption');
       caption.textContent = title;
       if (holder.tagName === 'P' && holder.textContent.trim() === '' && holder.children.length === 1) {
@@ -111,12 +118,13 @@
       }
       figure.appendChild(target);
       figure.appendChild(caption);
-      (function (fig, im) {
-        /* Limits the figure to the image width, so long captions wrap instead of widening the frame. */
-        function fit() { if (im.naturalWidth) { fig.style.maxWidth = 'min(100%, ' + (im.naturalWidth + 18) + 'px)'; } }
-        if (im.complete) { fit(); } else { im.addEventListener('load', fit); }
-      })(figure, img);
     }
+
+    /* The image width is known only after the image loads. */
+    document.querySelectorAll('.main-content img').forEach(function (img) {
+      if (img.complete) { setUpImage(img); }
+      else { img.addEventListener('load', function () { setUpImage(img); }, { once: true }); }
+    });
   });
 </script>
 <script>
