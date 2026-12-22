@@ -51,7 +51,7 @@ The expression must be a struct expression, written as `{ name1: expression1, na
 
 ### Evaluation
 
-The expression is evaluated once for each cell, and the value of each field is written to the corresponding output map. Connecting data, spatial context, image virtualization and the available expression features are the same as in [Calculate Map](Calculate-Map.html).
+The expression is evaluated once for each cell, and the value of each field is written to the corresponding output map. Connecting data, spatial context, image virtualization, the grid given by the default grids of the shapes in a calculation without maps and the available expression features are the same as in [Calculate Map](Calculate-Map.html).
 
 All the output maps share the same Cell Type, Null Value, sparseness and format. When the evaluation of a field results in null or an algebraic error, such as a division by zero, only the cell of that field's map is null; the other maps are not affected. A field whose value depends on a null local variable is null.
 

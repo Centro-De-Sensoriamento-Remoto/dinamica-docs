@@ -41,7 +41,7 @@ This is one of Dinamica EGO's six calculator functors. Its abbreviated (shorthan
 
 ## Notes
 
-All behavior — hook functor wiring, shared-cell evaluation and image virtualization across connected maps, null propagation, the requirement that at least one map or Result Format be provided, and [updating an input map in place](../Calculate-Functors.html#updating-an-input-map-in-place)[^900] — is identical to [Calculate Map](Calculate-Map.html). See that functor's Notes for full details.
+All behavior — hook functor wiring, shared-cell evaluation and image virtualization across connected maps, null propagation, the requirement that at least one map, shape or Result Format be provided, the grid given by the default grids of the shapes in a calculation without maps[^900], and [updating an input map in place](../Calculate-Functors.html#updating-an-input-map-in-place)[^900] — is identical to [Calculate Map](Calculate-Map.html). See that functor's Notes for full details.
 
 See [Calculate Functors — Complete Operator Documentation](../Calculate-Functors.html) for the complete expression language, null-value handling rules, and worked examples.
 

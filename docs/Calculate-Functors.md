@@ -209,7 +209,7 @@ Same as [Calculate Lookup Table Values](functors/Calculate-Lookup-Table-Values.h
 All data referenced in any expression must be connected to the functor's ports before writing the expression. This is done through **hook** functors — [Number Map](functors/Number-Map.html), [Number Shape](functors/Number-Shape.html)[^900], [Number Table](functors/Number-Table.html), and [Number Value](functors/Number-Value.html) — which bind a connected data source to a numbered identifier used inside the expression. The same port types apply across all the calculator functors:
 
 - **Maps** are connected via a [Number Map](functors/Number-Map.html) hook → referenced as `i1`, `i2`, …, `i100`
-- **Shapes**, the vector features loaded by [Load Shape](functors/Load-Shape.html), are connected via a [Number Shape](functors/Number-Shape.html) hook → referenced as `i1`, `i2`, …, `i100`, sharing the numbers of the maps. A shape is rasterized in the grid defined by the maps and does not define the output format.[^900]
+- **Shapes**, the vector features loaded by [Load Shape](functors/Load-Shape.html), are connected via a [Number Shape](functors/Number-Shape.html) hook → referenced as `i1`, `i2`, …, `i100`, sharing the numbers of the maps. A shape is rasterized in the grid defined by the maps and does not define the output format. In a calculation without maps, the grid combines the default grids of the shapes, defined by Load Shape.[^900]
 - **Tables and lookup tables** are connected via a [Number Table](functors/Number-Table.html) hook → referenced as `t1`, `t2`, …, `t100`
 - **Scalar values** are connected via a [Number Value](functors/Number-Value.html) hook → referenced as `v1`, `v2`, …, `v100`
 

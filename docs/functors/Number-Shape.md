@@ -40,7 +40,7 @@ None.
 
 ### Rasterization in the grid of the calculation
 
-The shape is rasterized in the grid defined by the maps of the calculation: the maps registered by [Number Map](Number-Map.html) and the map connected to Result Format. The shape does not contribute to the extent, the cell size or the rotation of that grid. A calculation whose only images are shapes has no grid and is rejected, both when the model is verified and when it runs.
+The shape is rasterized in the grid defined by the maps of the calculation: the maps registered by [Number Map](Number-Map.html) and the map connected to Result Format. The shape does not contribute to the extent, the cell size or the rotation of that grid. A calculation whose only images are shapes uses the [default grids](Load-Shape.html#default-grid) of the shapes, which must all define one and have the same projection; otherwise the calculation is an error when it runs.
 
 The cells of the shape are the ones [Rasterize Shape](Rasterize-Shape.html) would produce on the same grid with the same options. Cells not covered by any feature are null. See [Load Shape](Load-Shape.html) for the options that define the value of each cell.
 
